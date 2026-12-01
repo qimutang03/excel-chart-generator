@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Read Excel locally, map X and Y axes and multiple metrics, group series, aggregate and filter data, and generate charts." />
+  <title>Excel Analytics &amp; Visualization Workspace</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--bg:#f3f5fa;--surface:#fff;--ink:#182238;--muted:#738097;--line:#e5e9f1;--primary:#5867df;--primary-dark:#4654c7;--soft:#eef0ff;--green:#16835d;--red:#bd4656;--amber:#9b681c;--shadow:0 10px 32px rgba(26,39,78,.07);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}.hero{background:linear-gradient(115deg,#20294e 0%,#39478f 55%,#626fe5 100%);color:#fff;padding:27px max(20px,calc((100vw - 1440px)/2)) 77px}.hero-inner{max-width:1440px;margin:auto}.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;opacity:.72}.hero h1{font-size:clamp(25px,3.5vw,36px);letter-spacing:-.035em;margin:10px 0 8px}.hero p{font-size:13px;color:#d9defb;margin:0;line-height:1.7}.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.hero-tags span{border:1px solid #ffffff35;background:#ffffff12;border-radius:99px;padding:5px 10px;font-size:10px;color:#eef0ff}
+    main{max-width:1440px;margin:-46px auto 0;padding:0 20px 42px}.workspace{display:grid;grid-template-columns:390px minmax(0,1fr);gap:18px;align-items:start}.panel{background:var(--surface);border:1px solid #e7eaf1;border-radius:17px;box-shadow:var(--shadow)}.config{padding:20px;display:grid;gap:19px}.section{border-top:1px solid var(--line);padding-top:17px}.section:first-child{border-top:0;padding-top:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.section-title{font-size:13px;font-weight:800;margin:0}.section-note{font-size:10px;color:var(--muted);line-height:1.55;margin:5px 0 11px}.step{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--soft);color:var(--primary);font-weight:800;font-size:11px;flex:none}.dropzone{display:block;border:1.5px dashed #bbc4db;border-radius:12px;background:#fafbff;text-align:center;padding:17px 12px;cursor:pointer;transition:.15s}.dropzone:hover,.dropzone.drag{border-color:var(--primary);background:#f2f3ff}.upload-icon{font-size:23px;color:var(--primary);margin-bottom:5px}.drop-main{font-weight:750;font-size:12px}.drop-sub{font-size:10px;color:var(--muted);margin-top:4px}.file-name{font-size:10px;color:var(--green);font-weight:700;margin-top:8px;overflow-wrap:anywhere}input[type=file]{display:none}
+    .field{display:grid;gap:6px;min-width:0}.field label,.field-label{font-size:10px;font-weight:750;color:#59657b}.field select,.field input,.filter-row select,.filter-row input{width:100%;border:1px solid #dfe4ee;border-radius:8px;padding:8px 9px;background:#fff;color:var(--ink);font-size:11px;min-width:0;outline:none}.field select:focus,.field input:focus,.filter-row select:focus,.filter-row input:focus{border-color:var(--primary);box-shadow:0 0 0 3px #5867df18}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field-grid.one{grid-template-columns:1fr}.inline-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.help{font-size:10px;color:var(--muted);line-height:1.55;margin:8px 0 0}.small-btn{border:1px solid #dfe4ee;background:#fff;color:#566178;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:700}.small-btn:hover{background:#f7f8fc}.primary-btn{width:100%;border:0;border-radius:10px;background:var(--primary);color:white;padding:12px;font-size:12px;font-weight:800;box-shadow:0 7px 16px #5867df30}.primary-btn:hover{background:var(--primary-dark)}.primary-btn:disabled{opacity:.4;cursor:not-allowed}.select-list{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:2px;max-height:150px;overflow:auto}.check-item{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:6px;font-size:11px;color:#43506a;min-width:0}.check-item:hover{background:#f7f8fc}.check-item input{accent-color:var(--primary);margin:0}.check-item .field-type{margin-left:auto;font-size:9px;color:#8b95a7;white-space:nowrap}.filter-list{display:grid;gap:7px}.filter-row{display:grid;grid-template-columns:1.05fr .95fr 1fr 26px;gap:5px;align-items:center}.filter-row select,.filter-row input{padding:7px 6px;font-size:10px}.remove-filter{width:26px;height:28px;border:1px solid #e5e8ef;background:#fff;border-radius:7px;color:#9a5360;font-size:14px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px}.muted{color:var(--muted)}.notice{display:none;border-radius:9px;padding:9px 10px;font-size:10px;line-height:1.55}.notice.info{display:block;background:#f3f5fb;border:1px solid #e5e9f1;color:#5d6880}.notice.error{display:block;background:#fff1f2;border:1px solid #ffd9de;color:var(--red)}.notice.warn{display:block;background:#fff8eb;border:1px solid #f3dfb8;color:var(--amber)}
+    .maincol{display:grid;gap:16px;min-width:0}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{padding:13px 15px}.stat-label{font-size:10px;color:var(--muted);font-weight:700}.stat-value{font-size:21px;font-weight:800;letter-spacing:-.03em;margin-top:4px}.stat-foot{font-size:9px;color:#8b95a7;margin-top:2px}.chart-panel{padding:19px 20px 16px;min-height:470px}.chart-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}.chart-title{font-size:16px;font-weight:820;margin:0 0 5px}.chart-caption{font-size:10px;color:var(--muted);margin:0;line-height:1.5}.actions{display:flex;gap:7px;flex:none}.secondary-btn{border:1px solid #e0e5ee;background:#fff;color:#4d5870;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:750}.secondary-btn:hover{background:#f5f6fb}.chart-wrap{height:390px;position:relative}.empty{min-height:385px;display:grid;place-items:center;text-align:center;color:var(--muted)}.empty-mark{font-size:43px;opacity:.45;margin-bottom:10px}.empty strong{display:block;font-size:13px;color:#45516a;margin-bottom:5px}.empty span{font-size:10px;line-height:1.6}.preview-panel{padding:17px 18px}.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.preview-head h2{font-size:13px;margin:0}.meta{font-size:10px;color:var(--muted)}.table-scroll{overflow:auto;max-height:290px;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;font-size:10px;white-space:nowrap}th,td{padding:8px 10px;border-bottom:1px solid #edf0f5;text-align:left;max-width:260px;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#f8f9fc;color:#5d687e;font-weight:800;z-index:1}tr:last-child td{border-bottom:0}.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}.profile{border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}.profile strong{font-size:10px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile span{font-size:9px;color:var(--muted);display:block;margin-top:4px;line-height:1.45}.footer{text-align:center;color:#8a93a5;font-size:9px;margin-top:18px;line-height:1.6}.hidden{display:none!important}
+    @media(max-width:1050px){.workspace{grid-template-columns:340px minmax(0,1fr)}.config{padding:16px}.summary{grid-template-columns:repeat(2,1fr)}}@media(max-width:820px){.workspace{grid-template-columns:1fr}.config{order:1}.maincol{order:2}.chart-panel{min-height:430px}}@media(max-width:540px){.hero{padding:22px 16px 68px}main{padding:0 11px 30px}.config,.chart-panel,.preview-panel{padding:14px}.chart-header{flex-direction:column}.actions{width:100%}.actions button{flex:1}.chart-wrap{height:320px}.field-grid,.inline-fields{grid-template-columns:1fr 1fr}.summary{gap:7px}.stat{padding:10px}.stat-value{font-size:18px}.filter-row{grid-template-columns:1fr 1fr 1fr 26px}}
+
+    /* Visual refinement: calmer hierarchy, more breathing room, clearer controls. */
+    :root{
+      --bg:#f5f7fb;--surface:#fff;--ink:#17233a;--muted:#748198;
+      --line:#e8ecf3;--primary:#5968d9;--primary-dark:#4655c5;
+      --soft:#f0f2ff;--shadow:0 8px 28px rgba(31,46,84,.055);
+    }
+    body{font-size:14px;background:linear-gradient(180deg,#f7f8fc 0%,#f3f5fa 100%)}
+    .hero{padding-top:32px;padding-bottom:66px;background:linear-gradient(118deg,#202a49 0%,#354477 58%,#5969d9 100%)}
+    .hero h1{font-size:clamp(27px,3vw,35px);font-weight:780;letter-spacing:-.045em;margin:12px 0 9px}
+    .hero p{font-size:13px;line-height:1.8;color:#e0e5ff}
+    .hero-tags{gap:9px;margin-top:19px}
+    .hero-tags span{font-size:11px;padding:6px 11px;border-color:#ffffff2b;background:#ffffff10}
+    main{max-width:1500px;margin:-36px auto 0;padding:0 24px 48px}
+    .workspace{grid-template-columns:minmax(330px,370px) minmax(0,1fr);gap:22px}
+    .panel{border:1px solid #e9edf4;border-radius:18px;box-shadow:var(--shadow)}
+    .config{padding:22px;gap:22px}
+    .section{padding-top:20px}
+    .section:first-child{padding-top:0}
+    .section-head{margin-bottom:13px}
+    .section-title{font-size:14px;letter-spacing:-.01em}
+    .step{width:25px;height:25px;border-radius:8px;font-size:11px}
+    .dropzone{padding:21px 14px;border-radius:13px;background:#fafbff;border-color:#cbd3e3}
+    .dropzone:hover,.dropzone.drag{background:#f5f6ff}
+    .upload-icon{font-size:25px;margin-bottom:8px}
+    .drop-main{font-size:13px}
+    .drop-sub{font-size:11px;margin-top:6px}
+    .file-name{font-size:11px}
+    .field{gap:7px}
+    .field label,.field-label{font-size:11px;color:#56627a}
+    .field select,.field input,.filter-row select,.filter-row input{padding:10px 11px;font-size:12px;border-color:#e0e5ee;border-radius:9px;min-height:38px}
+    .field-grid,.inline-fields{gap:12px}
+    .help{font-size:11px;line-height:1.65;margin-top:9px}
+    .small-btn{padding:7px 10px;font-size:11px;border-radius:9px}
+    .primary-btn{padding:13px 14px;font-size:13px;border-radius:11px;letter-spacing:.01em}
+    .select-list{padding:9px;border-radius:11px;max-height:176px;gap:3px}
+    .check-item{font-size:12px;padding:7px 5px}
+    .check-item .field-type{font-size:10px}
+    .filter-list{gap:9px}
+    .filter-row{grid-template-columns:1.05fr .95fr 1fr 30px;gap:6px}
+    .filter-row select,.filter-row input{padding:8px 7px;font-size:11px;min-height:36px}
+    .remove-filter{width:30px;height:36px;border-radius:9px}
+    .notice{font-size:11px;padding:10px 12px;border-radius:10px}
+    .maincol{gap:14px}
+    .summary{gap:12px}
+    .stat{padding:15px 17px;border-radius:15px}
+    .stat-label{font-size:11px}
+    .stat-value{font-size:23px;margin-top:6px}
+    .stat-foot{font-size:10px;margin-top:3px}
+    .chart-panel{padding:23px 24px 21px;min-height:570px;border-radius:18px}
+    .chart-header{align-items:center;margin-bottom:19px;gap:18px}
+    .chart-title{font-size:18px;letter-spacing:-.02em;margin-bottom:6px}
+    .chart-caption{font-size:11px;line-height:1.65;max-width:760px}
+    .actions{gap:8px}
+    .secondary-btn{padding:9px 12px;font-size:11px;border-radius:9px}
+    .chart-wrap{height:470px}
+    .empty{min-height:470px}
+    .empty-mark{font-size:48px;margin-bottom:13px}
+    .empty strong{font-size:15px;margin-bottom:7px}
+    .empty span{font-size:11px;line-height:1.8}
+    .footer{font-size:10px;margin-top:20px;color:#8791a4}
+    @media(min-width:1100px){.config{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:thin;scrollbar-color:#d9deea transparent}}
+    @media(max-width:1050px){.workspace{grid-template-columns:minmax(300px,340px) minmax(0,1fr)}.config{padding:18px}.chart-panel{padding:20px}.chart-wrap{height:420px}.empty{min-height:420px}}
+    @media(max-width:820px){main{margin:-34px auto 0;padding:0 16px 38px}.workspace{grid-template-columns:1fr;gap:16px}.config{position:static;max-height:none;overflow:visible;order:1}.maincol{order:2}.chart-panel{min-height:500px}.chart-wrap{height:420px}.empty{min-height:420px}}
+    @media(max-width:540px){.hero{padding:24px 17px 58px}.hero h1{font-size:26px}.hero p{font-size:12px}main{padding:0 11px 28px}.config,.chart-panel{padding:15px}.config{gap:18px}.section{padding-top:17px}.summary{gap:8px}.stat{padding:11px 12px}.stat-value{font-size:19px}.stat-foot{font-size:9px}.chart-header{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.chart-wrap{height:340px}.empty{min-height:340px}.field-grid,.inline-fields{grid-template-columns:1fr 1fr}.filter-row{grid-template-columns:1fr 1fr 1fr 28px}}
+
+    /* Multi-metric selector: compact, searchable, accessible and consistent. */
+    .measure-field{gap:9px}
+    .measure-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+    .measure-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+    .measure-heading .field-label{font-size:12px;font-weight:800;color:#46536c}
+    .measure-count{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:99px;background:#f1f3f8;color:#77839a;font-size:10px;font-weight:750;white-space:nowrap}
+    .measure-select-all{flex:none;min-height:32px;padding:6px 11px;border-color:#dfe4f0;color:#5968c9;background:#f8f9ff}
+    .measure-select-all:hover:not(:disabled){background:#eef0ff;border-color:#cbd1ff}
+    .measure-select-all:disabled{opacity:.45;cursor:not-allowed}
+    .measure-search{position:relative;display:flex;align-items:center;min-width:0}
+    .measure-search-icon{position:absolute;left:12px;z-index:1;width:11px;height:11px;border:1.5px solid #8a95aa;border-radius:50%;font-size:0;line-height:0;pointer-events:none}.measure-search-icon::after{content:"";position:absolute;right:-4px;bottom:-2px;width:5px;height:1.5px;border-radius:2px;background:#8a95aa;transform:rotate(45deg);transform-origin:center}
+    .measure-search input{width:100%;min-width:0;min-height:36px;padding:8px 34px 8px 33px!important;border:1px solid #e4e8f0;border-radius:9px;background:#fafbfe;color:var(--ink);font-size:11px;outline:none;box-shadow:none!important}
+    .measure-search input:focus{border-color:#aeb8f7;background:#fff;box-shadow:0 0 0 3px #5968df12!important}
+    .measure-search input:disabled{background:#f7f8fb;color:#a0a8b7;cursor:not-allowed}
+    .clear-measure-search{display:none;position:absolute;right:7px;top:50%;transform:translateY(-50%);width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:#8590a4;font-size:17px;line-height:20px}
+    .clear-measure-search.visible{display:block}
+    .clear-measure-search:hover{background:#eef0f6;color:#4e5a72}
+    .select-list{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;max-height:218px;overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid #e5e9f2;border-radius:11px;background:#fff;scrollbar-width:thin;scrollbar-color:#cbd2e1 transparent}
+    .select-list::-webkit-scrollbar{width:7px}
+    .select-list::-webkit-scrollbar-track{background:transparent}
+    .select-list::-webkit-scrollbar-thumb{background:#d5dbe7;border:2px solid #fff;border-radius:99px}
+    .check-item{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:39px;padding:7px 9px;border:1px solid transparent;border-radius:8px;color:#46536b;font-size:11px;font-weight:600;cursor:pointer;transition:background .12s ease,border-color .12s ease}
+    .check-item:hover{background:#f7f8fc;border-color:#edf0f6}
+    .check-item:has(input:checked){background:#f3f5ff;border-color:#e5e8ff;color:#39477d}
+    .check-item input[type="checkbox"]{appearance:none;-webkit-appearance:none;display:grid;place-content:center;flex:none;width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;margin:0!important;padding:0!important;border:1.5px solid #c8d0df;border-radius:5px;background:#fff;cursor:pointer;transition:all .12s ease}
+    .check-item input[type="checkbox"]::before{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) scale(0);transform-origin:center;transition:transform .1s ease}
+    .check-item input[type="checkbox"]:checked{background:var(--primary);border-color:var(--primary)}
+    .check-item input[type="checkbox"]:checked::before{transform:rotate(-45deg) scale(1)}
+    .check-item input[type="checkbox"]:focus-visible{outline:3px solid #5968df2e;outline-offset:2px}
+    .check-item span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .check-item .field-type{margin-left:0;padding:3px 7px;border-radius:99px;background:#f1f3f7;color:#8590a3;font-size:9px;font-weight:650;white-space:nowrap}
+    .check-item:has(input:checked) .field-type{background:#e9ecff;color:#6874c3}
+    .measure-empty{padding:18px 10px;text-align:center;color:#929bad;font-size:11px}
+    @media(max-width:540px){.measure-heading{gap:6px}.measure-heading .field-label{font-size:11px}.measure-count{font-size:9px}.measure-select-all{min-height:30px;padding:5px 9px}.select-list{max-height:190px}.check-item{min-height:38px;padding:7px 8px}}
+    .hero-inner{position:relative}
+    .hero-topbar{position:absolute;right:0;top:0;display:flex;align-items:center;gap:9px;z-index:2}
+    .hero-topbar label{font-size:11px;font-weight:700;color:#e7eaff}
+    .hero-topbar select{min-width:122px;padding:8px 30px 8px 11px;border:1px solid #ffffff48;border-radius:9px;background:#ffffff16;color:#fff;font-size:12px;font-weight:700;outline:none;cursor:pointer}
+    .hero-topbar select option{background:#fff;color:#17233a}
+    .hero-topbar select:focus-visible{box-shadow:0 0 0 3px #ffffff35}
+    @media(max-width:540px){.hero-topbar{position:static;justify-content:flex-end;margin-bottom:10px}.hero-topbar select{min-width:112px}}
+
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="hero-inner">
+    <div class="hero-topbar">
+      <label id="languageLabel" for="languageSelect">Language</label>
+      <select id="languageSelect" aria-label="Select language">
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+    <div class="eyebrow">DATA ANALYSIS & VISUALIZATION WORKSPACE</div>
+    <h1>Excel 数据分析与图表工作台</h1>
+    <p>面向真实业务表格设计：多维度、多指标、横纵轴映射、系列对比、聚合统计、筛选与排序。<br>文件在浏览器本地解析，不会自动上传到服务器。</p>
+    <div class="hero-tags"><span>多级表头识别</span><span>多指标对比</span><span>分组 / 堆叠</span><span>字段筛选</span><span>13 种图表</span></div>
+  </div></header>
+  <main>
+    <div class="workspace">
+      <aside class="panel config">
+        <section class="section">
+          <div class="section-head"><h2 class="section-title">① 导入与识别数据</h2><span class="step">01</span></div>
+          <label class="dropzone" id="dropzone" for="fileInput"><div class="upload-icon">↥</div><div class="drop-main">上传 Excel 或拖拽文件到此处</div><div class="drop-sub">支持 .xlsx / .xls / .xlsm / .xlsb</div><div class="file-name" id="fileName"></div></label>
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm,.xlsb" />
+          <div id="notice" class="notice" role="status" style="margin-top:9px"></div>
+          <div class="field-grid" style="margin-top:11px">
+            <div class="field"><label for="sheetSelect">工作表</label><select id="sheetSelect" disabled><option>请先上传文件</option></select></div>
+            <div class="field"><label for="headerRowSelect">表头起始行</label><select id="headerRowSelect" disabled><option>自动识别</option></select></div>
+            <div class="field"><label for="headerDepthSelect">表头层数</label><select id="headerDepthSelect" disabled><option value="1">1 层</option><option value="2">2 层</option><option value="3">3 层</option><option value="4">4 层</option></select></div>
+            <div class="field"><label for="headerModeSelect">表头处理</label><select id="headerModeSelect"><option value="merge">合并多级表头</option><option value="last">仅使用最后一层</option></select></div>
+          </div>
+          <p class="help">自动识别可能存在标题行、空行、合并单元格或重复字段名的情况。可手动调整表头行数后重新识别。</p>
+          <button class="small-btn" id="reparseBtn" style="margin-top:8px" disabled>按当前表头设置重新读取</button>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2 class="section-title">② 图表类型与字段映射</h2><span class="step">02</span></div>
+          <div class="field"><label for="chartTypeSelect">图形类型</label><select id="chartTypeSelect">
+            <optgroup label="趋势与对比"><option value="column">柱状图（纵向比较）</option><option value="bar">条形图（横向比较）</option><option value="line">折线图（趋势）</option><option value="area">曲线面积图（趋势累计感）</option></optgroup>
+            <optgroup label="构成与分布"><option value="pie">饼图（占比）</option><option value="doughnut">圆环图（占比）</option><option value="treemap">矩形树图（层级占比）</option><option value="funnel">漏斗图（阶段转化）</option><option value="histogram">直方图（数值分布）</option><option value="wordcloud">词云（文本权重）</option></optgroup>
+            <optgroup label="关系与多维"><option value="scatter">散点图（X/Y 关系）</option><option value="bubble">气泡图（X/Y/大小）</option><option value="radar">雷达图（多指标画像）</option></optgroup>
+          </select></div>
+          <div class="field-grid" style="margin-top:10px">
+            <div class="field" id="xFieldWrap"><label id="xFieldLabel" for="xFieldSelect">横轴 / 分类字段</label><select id="xFieldSelect" disabled><option>上传数据后选择</option></select></div>
+            <div class="field" id="seriesFieldWrap"><label for="seriesFieldSelect">系列 / 对比维度</label><select id="seriesFieldSelect" disabled><option value="none">不分组</option></select></div>
+          </div>
+          <div class="field measure-field" id="measureFieldWrap" style="margin-top:10px">
+            <div class="measure-toolbar">
+              <div class="measure-heading"><span class="field-label" id="measureLabel">纵轴 / 数值指标（可多选）</span><span class="measure-count" id="measureCount">等待识别</span></div>
+              <button class="small-btn measure-select-all" id="selectAllMeasures" type="button" disabled>全选</button>
+            </div>
+            <div class="measure-search"><span class="measure-search-icon" aria-hidden="true">⌕</span><input id="measureSearch" type="search" placeholder="搜索数值字段名称…" autocomplete="off" disabled><button id="clearMeasureSearch" class="clear-measure-search" type="button" aria-label="清除搜索" title="清除搜索">×</button></div>
+            <div class="select-list" id="measureList" role="list"><span class="help">上传数据后识别字段</span></div>
+          </div>
+          <div class="field" id="secondaryMeasureWrap" style="margin-top:9px"><label for="secondaryMeasureSelect">右侧纵轴 / 次坐标轴（可选）</label><select id="secondaryMeasureSelect" disabled><option value="none">不使用次坐标轴</option></select><p class="help">适合销售额与利润率等量纲、数值范围差异较大的指标。</p></div>
+          <div class="field-grid" style="margin-top:10px" id="specialFields">
+            <div class="field" id="sizeFieldWrap"><label for="sizeFieldSelect">气泡大小字段</label><select id="sizeFieldSelect" disabled><option value="auto">统一大小</option></select></div>
+            <div class="field" id="binsFieldWrap"><label for="binsSelect">直方图分箱数</label><select id="binsSelect"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option><option>20</option><option>30</option></select></div>
+          </div>
+          <p class="help" id="mappingHelp">常见业务分析：X 轴选月份 / 地区 / 产品，纵轴勾选销售额、利润等多个数值列；系列维度选渠道 / 部门即可比较不同组别。</p>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2 class="section-title">③ 汇总与展示方式</h2><span class="step">03</span></div>
+          <div class="field-grid">
+            <div class="field"><label for="aggregateSelect">数值聚合方式</label><select id="aggregateSelect"><option value="sum">求和</option><option value="avg">平均值</option><option value="count">计数（非空）</option><option value="rows">记录数</option><option value="min">最小值</option><option value="max">最大值</option><option value="median">中位数</option><option value="distinct">去重计数</option></select></div>
+            <div class="field"><label for="stackSelect">系列呈现方式</label><select id="stackSelect"><option value="grouped">并列对比</option><option value="stacked">堆叠</option><option value="percent">百分比堆叠</option></select></div>
+            <div class="field"><label for="sortSelect">分类排序</label><select id="sortSelect"><option value="source">按原表顺序</option><option value="labelAsc">分类升序</option><option value="labelDesc">分类降序</option><option value="valueDesc">按数值降序</option><option value="valueAsc">按数值升序</option></select></div>
+            <div class="field"><label for="topNSelect">最多显示分类数</label><select id="topNSelect"><option value="all">全部</option><option value="5">Top 5</option><option value="10" selected>Top 10</option><option value="15">Top 15</option><option value="20">Top 20</option><option value="30">Top 30</option><option value="50">Top 50</option></select></div>
+          </div>
+          <p class="help">堆叠适合比较组成；百分比堆叠用于比较结构占比。Top N 按所选指标总值筛选，避免类别过多导致图表拥挤。</p>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2 class="section-title">④ 数据筛选</h2><button class="small-btn" id="addFilterBtn" type="button" disabled>＋ 添加条件</button></div>
+          <div class="filter-list" id="filterList"><div class="help">导入数据后，可按地区、日期、状态、金额等字段筛选。</div></div>
+        </section>
+        <button class="primary-btn" id="generateBtn" disabled>生成 / 更新图表　→</button>
+      </aside>
+
+      <section class="maincol">
+        <div class="summary">
+          <div class="panel stat"><div class="stat-label">数据记录</div><div class="stat-value" id="statRows">—</div><div class="stat-foot">筛选前原始记录</div></div>
+          <div class="panel stat"><div class="stat-label">字段数量</div><div class="stat-value" id="statCols">—</div><div class="stat-foot">识别到的有效列</div></div>
+          <div class="panel stat"><div class="stat-label">数值字段</div><div class="stat-value" id="statNumeric">—</div><div class="stat-foot">可用于纵轴或度量</div></div>
+          <div class="panel stat"><div class="stat-label">筛选后记录</div><div class="stat-value" id="statFiltered">—</div><div class="stat-foot">当前条件命中的记录</div></div>
+        </div>
+        <div class="panel chart-panel">
+          <div class="chart-header"><div><h2 class="chart-title" id="chartTitle">图表预览</h2><p class="chart-caption" id="chartCaption">上传工作簿并配置横轴、纵轴和系列对比维度。</p></div><div class="actions"><button class="secondary-btn" id="resetBtn" disabled>重置配置</button><button class="secondary-btn" id="downloadBtn" disabled>下载 PNG</button></div></div>
+          <div class="empty" id="emptyState"><div><div class="empty-mark">▥</div><strong>从复杂表格中发现数据关系</strong><span>配置 X 轴、多个 Y 指标、系列分组与聚合方式<br>图表会自动汇总并对比不同分类或业务组别</span></div></div>
+          <div class="chart-wrap hidden" id="chartWrap"><canvas id="chartCanvas"></canvas></div>
+          <div id="chartNotice" class="notice" style="margin-top:10px"></div>
+        </div>
+      </section>
+    </div>
+    <div class="footer">Excel 数据分析与图表工作台 · 浏览器本地解析 · 建议优先使用规范的一行/多行表头数据区域。对于复杂透视表，可将列维度作为多个数值系列进行对比。</div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const state = {
+    workbook:null, sheetName:'', matrix:[], headers:[], rows:[], profiles:[], headerRow:0, headerDepth:1,
+    fileName:'', chart:null, filters:[], nextFilterId:1, selectedMeasures:[], detectedHeader:0, lang:'en'
+  };
+  const I18N = {
+    en: {
+    "Excel 数据分析与图表工作台": "Excel Analytics & Visualization Workspace",
+    "面向真实业务表格设计：多维度、多指标、横纵轴映射、系列对比、聚合统计、筛选与排序。": "Built for real-world spreadsheets: multiple dimensions and metrics, X/Y mapping, series comparisons, aggregation, filtering, and sorting.",
+    "文件在浏览器本地解析，不会自动上传到服务器。": "Files are processed locally in your browser and are not automatically uploaded to a server.",
+    "多级表头识别": "Multi-row headers",
+    "多指标对比": "Multi-metric comparison",
+    "分组 / 堆叠": "Grouping / stacking",
+    "字段筛选": "Field filters",
+    "13 种图表": "13 chart types",
+    "① 导入与识别数据": "① Import & detect data",
+    "上传 Excel 或拖拽文件到此处": "Upload an Excel file or drag it here",
+    "支持 .xlsx / .xls / .xlsm / .xlsb": "Supports .xlsx / .xls / .xlsm / .xlsb",
+    "工作表": "Worksheet",
+    "请先上传文件": "Upload a file first",
+    "表头起始行": "Header row",
+    "自动识别": "Auto-detect",
+    "表头层数": "Header depth",
+    "1 层": "1 row",
+    "2 层": "2 rows",
+    "3 层": "3 rows",
+    "4 层": "4 rows",
+    "表头处理": "Header handling",
+    "合并多级表头": "Combine multi-row headers",
+    "仅使用最后一层": "Use the last header row only",
+    "自动识别可能存在标题行、空行、合并单元格或重复字段名的情况。可手动调整表头行数后重新识别。": "The header detector accounts for title rows, blank rows, merged cells, and duplicate field names. Adjust the header row and depth, then parse again if needed.",
+    "按当前表头设置重新读取": "Re-read using current header settings",
+    "② 图表类型与字段映射": "② Chart type & field mapping",
+    "图形类型": "Chart type",
+    "趋势与对比": "Trends & comparison",
+    "构成与分布": "Composition & distribution",
+    "关系与多维": "Relationships & dimensions",
+    "柱状图（纵向比较）": "Column chart (vertical comparison)",
+    "条形图（横向比较）": "Bar chart (horizontal comparison)",
+    "折线图（趋势）": "Line chart (trend)",
+    "曲线面积图（趋势累计感）": "Smoothed area chart (trend)",
+    "饼图（占比）": "Pie chart (share)",
+    "圆环图（占比）": "Doughnut chart (share)",
+    "矩形树图（层级占比）": "Treemap (hierarchical share)",
+    "漏斗图（阶段转化）": "Funnel chart (stage conversion)",
+    "直方图（数值分布）": "Histogram (value distribution)",
+    "词云（文本权重）": "Word cloud (text weight)",
+    "散点图（X/Y 关系）": "Scatter plot (X/Y relationship)",
+    "气泡图（X/Y/大小）": "Bubble chart (X/Y/size)",
+    "雷达图（多指标画像）": "Radar chart (multi-metric profile)",
+    "横轴 / 分类字段": "X-axis / category field",
+    "上传数据后选择": "Choose after importing data",
+    "系列 / 对比维度": "Series / comparison dimension",
+    "不分组": "No grouping",
+    "不分组 / 无": "No grouping / none",
+    "纵轴 / 数值指标（可多选）": "Y-axis / value metrics (multi-select)",
+    "等待识别": "Waiting for detection",
+    "全选": "Select all",
+    "搜索数值字段名称…": "Search numeric fields…",
+    "清除搜索": "Clear search",
+    "上传数据后识别字段": "Import data to detect fields",
+    "右侧纵轴 / 次坐标轴（可选）": "Right Y-axis / secondary axis (optional)",
+    "不使用次坐标轴": "Do not use a secondary axis",
+    "适合销售额与利润率等量纲、数值范围差异较大的指标。": "Useful when metrics have different units or scales, such as revenue and profit margin.",
+    "气泡大小字段": "Bubble size field",
+    "统一大小": "Uniform size",
+    "直方图分箱数": "Histogram bins",
+    "常见业务分析：X 轴选月份 / 地区 / 产品，纵轴勾选销售额、利润等多个数值列；系列维度选渠道 / 部门即可比较不同组别。": "Typical analysis: use month, region, or product on the X-axis; select metrics such as revenue and profit on the Y-axis; use channel or department as the series dimension to compare groups.",
+    "③ 汇总与展示方式": "③ Aggregation & display",
+    "数值聚合方式": "Aggregation method",
+    "求和": "Sum",
+    "平均值": "Average",
+    "计数（非空）": "Count (non-empty)",
+    "记录数": "Row count",
+    "最小值": "Minimum",
+    "最大值": "Maximum",
+    "中位数": "Median",
+    "去重计数": "Distinct count",
+    "系列呈现方式": "Series display",
+    "并列对比": "Grouped",
+    "堆叠": "Stacked",
+    "百分比堆叠": "100% stacked",
+    "分类排序": "Category sort",
+    "按原表顺序": "Source order",
+    "分类升序": "Category ascending",
+    "分类降序": "Category descending",
+    "按数值降序": "Value descending",
+    "按数值升序": "Value ascending",
+    "最多显示分类数": "Maximum categories",
+    "全部": "All",
+    "Top 5": "Top 5",
+    "Top 10": "Top 10",
+    "Top 15": "Top 15",
+    "Top 20": "Top 20",
+    "Top 30": "Top 30",
+    "Top 50": "Top 50",
+    "堆叠适合比较组成；百分比堆叠用于比较结构占比。Top N 按所选指标总值筛选，避免类别过多导致图表拥挤。": "Stacking compares composition; 100% stacking compares proportions. Top N keeps charts readable by limiting categories based on the selected metrics.",
+    "④ 数据筛选": "④ Data filters",
+    "＋ 添加条件": "＋ Add filter",
+    "导入数据后，可按地区、日期、状态、金额等字段筛选。": "After importing data, filter by fields such as region, date, status, or amount.",
+    "生成 / 更新图表　→": "Generate / update chart　→",
+    "数据记录": "Records",
+    "筛选前原始记录": "Original rows before filtering",
+    "字段数量": "Fields",
+    "识别到的有效列": "Detected columns",
+    "数值字段": "Numeric fields",
+    "可用于纵轴或度量": "Available as Y-axis metrics",
+    "筛选后记录": "Filtered records",
+    "当前条件命中的记录": "Rows matching current filters",
+    "图表预览": "Chart preview",
+    "上传工作簿并配置横轴、纵轴和系列对比维度。": "Upload a workbook, then configure the X-axis, Y-axis, and series comparisons.",
+    "重置配置": "Reset",
+    "下载 PNG": "Download PNG",
+    "从复杂表格中发现数据关系": "Find relationships in complex spreadsheets",
+    "配置 X 轴、多个 Y 指标、系列分组与聚合方式": "Configure the X-axis, multiple Y metrics, series groups, and aggregation",
+    "图表会自动汇总并对比不同分类或业务组别": "The chart aggregates and compares categories or business groups automatically",
+    "Excel 数据分析与图表工作台 · 浏览器本地解析 · 建议优先使用规范的一行/多行表头数据区域。对于复杂透视表，可将列维度作为多个数值系列进行对比。": "Excel Analytics & Visualization Workspace · Processed locally in your browser · A structured one-row or multi-row header range is recommended. For complex pivot-style tables, use column dimensions as multiple value series for comparison.",
+    "数值": "Numeric",
+    "日期": "Date",
+    "分类": "Category",
+    "文本 / 分类": "Text / category",
+    "未命名字段": "Unnamed field",
+    "· 数值": "· Numeric",
+    "· 日期": "· Date",
+    "已选": "Selected",
+    "未识别数值列": "No numeric columns detected",
+    "取消全选": "Clear selection",
+    "取消当前可见字段的选择": "Deselect visible fields",
+    "选择当前可见的数值字段": "Select visible numeric fields",
+    "个值": "values",
+    "暂未识别到数值列": "No numeric columns detected",
+    "可切换聚合方式为“记录数”统计行数": "Switch aggregation to “Row count” to count rows",
+    "没有找到匹配的数值字段": "No matching numeric fields",
+    "选择纵轴指标": "Select Y-axis metric",
+    "至少选择一个纵轴数值指标，或将聚合方式切换为“记录数”。": "Select at least one Y-axis metric, or change aggregation to “Row count”.",
+    "没有筛选条件，当前使用全部记录。": "No filters applied. All rows are included.",
+    "包含": "Contains",
+    "等于": "Equals",
+    "不等于": "Does not equal",
+    "大于": "Greater than",
+    "大于等于": "Greater than or equal to",
+    "小于": "Less than",
+    "小于等于": "Less than or equal to",
+    "为空": "Is empty",
+    "非空": "Is not empty",
+    "筛选值": "Filter value",
+    "删除条件": "Remove filter",
+    "X 轴数值字段": "X-axis numeric field",
+    "样本数值字段": "Sample numeric field",
+    "Y 轴数值指标（仅取第一个）": "Y-axis metric (first selected only)",
+    "用于分析的数值字段": "Numeric field to analyze",
+    "散点/气泡图必须选择数值型 X、Y 字段；系列字段可用于按部门、产品或地区着色。气泡图还可选择第三个数值字段控制点大小。": "Scatter and bubble charts require numeric X and Y fields. Use the series field to color points by department, product, or region. Bubble charts can use a third numeric field to control bubble size.",
+    "直方图选择一个数值字段，系统按区间统计频数；分箱数可调整。": "For a histogram, select one numeric field. Values are grouped into bins, and the number of bins is configurable.",
+    "雷达图按 X 轴分类聚合，可勾选多个指标对比不同类别的能力画像。": "Radar charts aggregate by X-axis category and compare multiple metrics across categories.",
+    "此类图表使用 X 轴分类 + 一个主指标。若选择系列维度，会将分类与系列组合后展示。": "These charts use an X-axis category and one primary metric. A series dimension combines categories and series for display.",
+    "X 轴选择日期、月份、地区、产品等维度；纵轴可多选销售额、利润、数量等指标；系列维度用于渠道、区域、部门之间的对比。": "Choose a date, month, region, or product for the X-axis. Select metrics such as revenue, profit, and quantity for the Y-axis. Use the series dimension to compare channels, regions, or departments.",
+    "暂无图表": "No chart yet",
+    "请调整字段映射、筛选条件或图形类型后重新生成。": "Adjust the field mapping, filters, or chart type, then generate again.",
+    "矩形树图需要大于 0 的数值": "Treemap requires values greater than zero",
+    "词云需要有权重的分类数据": "Word cloud requires weighted categories",
+    "漏斗图需要正数值": "Funnel chart requires positive values",
+    "频数": "Frequency",
+    "其他": "Other",
+    "占比（%）": "Share (%)",
+    "聚合值": "Aggregated value",
+    "区间": "Range",
+    "请选择一个 X 轴字段。": "Select an X-axis field.",
+    "没有可用于图表的分类数据。": "No category data is available for this chart.",
+    "没有可用的分类数值。": "No usable category values are available.",
+    "所选样本字段没有有效数字。": "The selected sample field contains no valid numbers.",
+    "X 轴和 Y 轴字段都需要有效数值。": "Both X-axis and Y-axis fields must contain valid numeric values.",
+    "直方图需要在样本数值字段中选择数值列。": "For a histogram, select a numeric sample field.",
+    "请至少勾选一个纵轴数值指标，或选择“记录数”聚合方式。": "Select at least one Y-axis metric or choose the “Row count” aggregation method.",
+    "图表已根据当前字段映射、聚合和筛选条件生成。": "Chart generated using the current field mapping, aggregation, and filters.",
+    "暂时无法生成图表": "Unable to generate chart",
+    "图表生成失败，请检查字段配置。": "Chart generation failed. Please check the field configuration.",
+    "图表正在刷新，请重新生成。": "The chart is refreshing. Please generate it again.",
+    "图表渲染遇到问题，请检查配置后重试。": "The chart could not be rendered. Check your settings and try again.",
+    "文件格式不支持，请上传 Excel 文件。": "Unsupported file format. Please upload an Excel file.",
+    "正在读取工作簿…": "Reading workbook…",
+    "工作簿没有可读取的工作表。": "The workbook has no readable worksheets.",
+    "请检查文件格式或文件是否损坏。": "Check the file format or make sure the file is not corrupted.",
+    "图表": "Chart",
+    "图表已重置": "Chart settings have been reset.",
+    "源数据第": "Source row",
+    "源行": "Source row",
+    "气泡半径": "Bubble radius",
+    "有效点": "valid points",
+    "展示抽样": "sampled",
+    "有效样本": "valid samples",
+    "个区间": "bins",
+    "分箱数可在左侧调整": "Adjust the number of bins on the left",
+    "聚合": "Aggregation",
+    "条筛选后记录": "filtered rows",
+    "个分类 / 系列组合": "category / series combinations",
+    "纵轴指标": "Y-axis metrics",
+    "右侧次轴": "Right axis",
+    "系列": "Series",
+    "无": "None",
+    "横轴": "X-axis",
+    "大小": "Size",
+    "指标值 / 聚合值": "Metric / aggregated value",
+    "行": "Row",
+    "空行": "Blank row",
+    "Excel图表": "Excel chart",
+    "Excel chart": "Excel chart",
+    "已读取 {filename}，共 {count} 个工作表。": "Loaded {filename} with {count} worksheet(s).",
+    "读取失败：{detail}": "Failed to read the workbook: {detail}",
+    "已按第 {row} 行、{depth} 层表头重新解析。": "Re-parsed using row {row} with a header depth of {depth}.",
+    "Search language": "Language",
+    "Language": "Language",
+    "(空白)": "(Blank)",
+    "字段": "Field",
+    "当前筛选条件没有匹配的记录。": "No records match the current filters.",
+    "这个表头设置下没有可用数据行。": "No data rows are available with these header settings.",
+    "本地读取 Excel，配置横轴、纵轴、多指标、系列分组、聚合和筛选，生成多类型数据图表。": "Read Excel locally, map X and Y axes and multiple metrics, group series, aggregate and filter data, and generate charts.",
+    "柱状图": "Column chart", "条形图": "Bar chart", "折线图": "Line chart", "曲线面积图": "Smoothed area chart", "饼图": "Pie chart", "圆环图": "Doughnut chart", "矩形树图": "Treemap", "漏斗图": "Funnel chart", "直方图": "Histogram", "词云": "Word cloud", "散点图": "Scatter plot", "气泡图": "Bubble chart", "雷达图": "Radar chart"
+},
+    es: {
+    "Excel 数据分析与图表工作台": "Espacio de análisis y visualización de Excel",
+    "面向真实业务表格设计：多维度、多指标、横纵轴映射、系列对比、聚合统计、筛选与排序。": "Diseñado para hojas de cálculo reales: múltiples dimensiones e indicadores, ejes X/Y, comparación de series, agregación, filtros y ordenación.",
+    "文件在浏览器本地解析，不会自动上传到服务器。": "Los archivos se procesan localmente en el navegador y no se suben automáticamente a ningún servidor.",
+    "多级表头识别": "Detección de encabezados",
+    "多指标对比": "Comparación de métricas",
+    "分组 / 堆叠": "Agrupación / apilado",
+    "字段筛选": "Filtros de campos",
+    "13 种图表": "13 tipos de gráficos",
+    "① 导入与识别数据": "① Importar y detectar datos",
+    "上传 Excel 或拖拽文件到此处": "Sube un archivo Excel o arrástralo aquí",
+    "支持 .xlsx / .xls / .xlsm / .xlsb": "Compatible con .xlsx / .xls / .xlsm / .xlsb",
+    "工作表": "Hoja",
+    "请先上传文件": "Primero sube un archivo",
+    "表头起始行": "Fila de encabezado",
+    "自动识别": "Detección automática",
+    "表头层数": "Filas de encabezado",
+    "1 层": "1 fila",
+    "2 层": "2 filas",
+    "3 层": "3 filas",
+    "4 层": "4 filas",
+    "表头处理": "Tratamiento de encabezados",
+    "合并多级表头": "Combinar encabezados de varias filas",
+    "仅使用最后一层": "Usar solo la última fila de encabezado",
+    "自动识别可能存在标题行、空行、合并单元格或重复字段名的情况。可手动调整表头行数后重新识别。": "La detección contempla filas de título, filas vacías, celdas combinadas y nombres de campo duplicados. Ajusta la fila y la profundidad del encabezado y vuelve a procesar si es necesario.",
+    "按当前表头设置重新读取": "Volver a leer con la configuración actual",
+    "② 图表类型与字段映射": "② Tipo de gráfico y asignación de campos",
+    "图形类型": "Tipo de gráfico",
+    "趋势与对比": "Tendencias y comparación",
+    "构成与分布": "Composición y distribución",
+    "关系与多维": "Relaciones y dimensiones",
+    "柱状图（纵向比较）": "Columnas (comparación vertical)",
+    "条形图（横向比较）": "Barras (comparación horizontal)",
+    "折线图（趋势）": "Líneas (tendencia)",
+    "曲线面积图（趋势累计感）": "Área suavizada (tendencia)",
+    "饼图（占比）": "Circular (proporción)",
+    "圆环图（占比）": "Anillo (proporción)",
+    "矩形树图（层级占比）": "Mapa de árbol (proporción jerárquica)",
+    "漏斗图（阶段转化）": "Embudo (conversión por etapas)",
+    "直方图（数值分布）": "Histograma (distribución)",
+    "词云（文本权重）": "Nube de palabras (peso de texto)",
+    "散点图（X/Y 关系）": "Dispersión (relación X/Y)",
+    "气泡图（X/Y/大小）": "Burbujas (X/Y/tamaño)",
+    "雷达图（多指标画像）": "Radar (perfil de métricas)",
+    "横轴 / 分类字段": "Eje X / campo de categoría",
+    "上传数据后选择": "Selecciona después de importar datos",
+    "系列 / 对比维度": "Serie / dimensión de comparación",
+    "不分组": "Sin agrupación",
+    "不分组 / 无": "Sin agrupación / ninguno",
+    "纵轴 / 数值指标（可多选）": "Eje Y / métricas (selección múltiple)",
+    "等待识别": "Esperando detección",
+    "全选": "Seleccionar todo",
+    "搜索数值字段名称…": "Buscar campos numéricos…",
+    "清除搜索": "Borrar búsqueda",
+    "上传数据后识别字段": "Importa datos para detectar campos",
+    "右侧纵轴 / 次坐标轴（可选）": "Eje Y derecho / eje secundario (opcional)",
+    "不使用次坐标轴": "No usar eje secundario",
+    "适合销售额与利润率等量纲、数值范围差异较大的指标。": "Útil para métricas con unidades o escalas distintas, como ingresos y margen de beneficio.",
+    "气泡大小字段": "Campo de tamaño de burbuja",
+    "统一大小": "Tamaño uniforme",
+    "直方图分箱数": "Número de intervalos",
+    "常见业务分析：X 轴选月份 / 地区 / 产品，纵轴勾选销售额、利润等多个数值列；系列维度选渠道 / 部门即可比较不同组别。": "Análisis habitual: usa mes, región o producto en el eje X; selecciona métricas como ingresos y beneficio en el eje Y; usa canal o departamento como serie para comparar grupos.",
+    "③ 汇总与展示方式": "③ Agregación y visualización",
+    "数值聚合方式": "Método de agregación",
+    "求和": "Suma",
+    "平均值": "Promedio",
+    "计数（非空）": "Recuento (no vacíos)",
+    "记录数": "Número de filas",
+    "最小值": "Mínimo",
+    "最大值": "Máximo",
+    "中位数": "Mediana",
+    "去重计数": "Recuento distinto",
+    "系列呈现方式": "Visualización de series",
+    "并列对比": "Agrupadas",
+    "堆叠": "Apiladas",
+    "百分比堆叠": "Apiladas al 100 %",
+    "分类排序": "Orden de categorías",
+    "按原表顺序": "Orden de origen",
+    "分类升序": "Categoría ascendente",
+    "分类降序": "Categoría descendente",
+    "按数值降序": "Valor descendente",
+    "按数值升序": "Valor ascendente",
+    "最多显示分类数": "Máximo de categorías",
+    "全部": "Todas",
+    "Top 5": "Top 5",
+    "Top 10": "Top 10",
+    "Top 15": "Top 15",
+    "Top 20": "Top 20",
+    "Top 30": "Top 30",
+    "Top 50": "Top 50",
+    "堆叠适合比较组成；百分比堆叠用于比较结构占比。Top N 按所选指标总值筛选，避免类别过多导致图表拥挤。": "El apilado compara la composición; el apilado al 100 % compara proporciones. Top N limita las categorías según el total de las métricas seleccionadas para mantener la legibilidad.",
+    "④ 数据筛选": "④ Filtros de datos",
+    "＋ 添加条件": "＋ Añadir filtro",
+    "导入数据后，可按地区、日期、状态、金额等字段筛选。": "Después de importar los datos, filtra por campos como región, fecha, estado o importe.",
+    "生成 / 更新图表　→": "Generar / actualizar gráfico　→",
+    "数据记录": "Registros",
+    "筛选前原始记录": "Filas originales antes del filtro",
+    "字段数量": "Campos",
+    "识别到的有效列": "Columnas detectadas",
+    "数值字段": "Campos numéricos",
+    "可用于纵轴或度量": "Disponibles como métricas del eje Y",
+    "筛选后记录": "Registros filtrados",
+    "当前条件命中的记录": "Filas que cumplen los filtros",
+    "图表预览": "Vista previa del gráfico",
+    "上传工作簿并配置横轴、纵轴和系列对比维度。": "Sube un libro y configura los ejes X e Y y las comparaciones de series.",
+    "重置配置": "Restablecer",
+    "下载 PNG": "Descargar PNG",
+    "从复杂表格中发现数据关系": "Descubre relaciones en hojas complejas",
+    "配置 X 轴、多个 Y 指标、系列分组与聚合方式": "Configura el eje X, varias métricas Y, grupos de series y la agregación",
+    "图表会自动汇总并对比不同分类或业务组别": "El gráfico agrega y compara automáticamente categorías o grupos de negocio",
+    "Excel 数据分析与图表工作台 · 浏览器本地解析 · 建议优先使用规范的一行/多行表头数据区域。对于复杂透视表，可将列维度作为多个数值系列进行对比。": "Espacio de análisis y visualización de Excel · Procesamiento local en el navegador · Se recomienda usar un rango de datos con encabezados estructurados de una o varias filas. En tablas dinámicas complejas, usa las dimensiones de columna como varias series de valores para compararlas.",
+    "数值": "Numérico",
+    "日期": "Fecha",
+    "分类": "Categoría",
+    "文本 / 分类": "Texto / categoría",
+    "未命名字段": "Campo sin nombre",
+    "· 数值": "· Numérico",
+    "· 日期": "· Fecha",
+    "已选": "Seleccionados",
+    "未识别数值列": "No se detectaron columnas numéricas",
+    "取消全选": "Quitar selección",
+    "取消当前可见字段的选择": "Deseleccionar los campos visibles",
+    "选择当前可见的数值字段": "Seleccionar los campos numéricos visibles",
+    "个值": "valores",
+    "暂未识别到数值列": "No se detectaron columnas numéricas",
+    "可切换聚合方式为“记录数”统计行数": "Cambia la agregación a «Número de filas» para contar filas",
+    "没有找到匹配的数值字段": "No se encontraron campos numéricos coincidentes",
+    "选择纵轴指标": "Seleccionar métrica del eje Y",
+    "至少选择一个纵轴数值指标，或将聚合方式切换为“记录数”。": "Selecciona al menos una métrica del eje Y o cambia la agregación a «Número de filas».",
+    "没有筛选条件，当前使用全部记录。": "No hay filtros. Se incluyen todas las filas.",
+    "包含": "Contiene",
+    "等于": "Igual a",
+    "不等于": "Distinto de",
+    "大于": "Mayor que",
+    "大于等于": "Mayor o igual que",
+    "小于": "Menor que",
+    "小于等于": "Menor o igual que",
+    "为空": "Está vacío",
+    "非空": "No está vacío",
+    "筛选值": "Valor del filtro",
+    "删除条件": "Eliminar filtro",
+    "X 轴数值字段": "Campo numérico del eje X",
+    "样本数值字段": "Campo numérico de muestra",
+    "Y 轴数值指标（仅取第一个）": "Métrica del eje Y (solo la primera seleccionada)",
+    "用于分析的数值字段": "Campo numérico para analizar",
+    "散点/气泡图必须选择数值型 X、Y 字段；系列字段可用于按部门、产品或地区着色。气泡图还可选择第三个数值字段控制点大小。": "Los gráficos de dispersión y burbujas requieren campos numéricos X e Y. Usa el campo de serie para colorear por departamento, producto o región. En el gráfico de burbujas, un tercer campo numérico controla el tamaño.",
+    "直方图选择一个数值字段，系统按区间统计频数；分箱数可调整。": "Para un histograma, selecciona un campo numérico. Los valores se agrupan en intervalos cuyo número puedes ajustar.",
+    "雷达图按 X 轴分类聚合，可勾选多个指标对比不同类别的能力画像。": "El gráfico de radar agrega por categoría del eje X y compara varias métricas entre categorías.",
+    "此类图表使用 X 轴分类 + 一个主指标。若选择系列维度，会将分类与系列组合后展示。": "Estos gráficos utilizan una categoría en el eje X y una métrica principal. Si eliges una dimensión de serie, se combinará con la categoría.",
+    "X 轴选择日期、月份、地区、产品等维度；纵轴可多选销售额、利润、数量等指标；系列维度用于渠道、区域、部门之间的对比。": "Elige una fecha, mes, región o producto para el eje X. Selecciona métricas como ingresos, beneficio y cantidad para el eje Y. Usa la dimensión de serie para comparar canales, regiones o departamentos.",
+    "暂无图表": "Aún no hay gráfico",
+    "请调整字段映射、筛选条件或图形类型后重新生成。": "Ajusta la asignación de campos, los filtros o el tipo de gráfico y vuelve a generarlo.",
+    "矩形树图需要大于 0 的数值": "El mapa de árbol requiere valores mayores que cero",
+    "词云需要有权重的分类数据": "La nube de palabras requiere categorías ponderadas",
+    "漏斗图需要正数值": "El embudo requiere valores positivos",
+    "频数": "Frecuencia",
+    "其他": "Otros",
+    "占比（%）": "Proporción (%)",
+    "聚合值": "Valor agregado",
+    "区间": "Intervalo",
+    "请选择一个 X 轴字段。": "Selecciona un campo para el eje X.",
+    "没有可用于图表的分类数据。": "No hay datos de categoría disponibles para este gráfico.",
+    "没有可用的分类数值。": "No hay valores de categoría utilizables.",
+    "所选样本字段没有有效数字。": "El campo de muestra seleccionado no contiene números válidos.",
+    "X 轴和 Y 轴字段都需要有效数值。": "Los campos de los ejes X e Y deben contener valores numéricos válidos.",
+    "直方图需要在样本数值字段中选择数值列。": "Para el histograma, selecciona una columna numérica de muestra.",
+    "请至少勾选一个纵轴数值指标，或选择“记录数”聚合方式。": "Selecciona al menos una métrica numérica del eje Y o elige la agregación «Número de filas».",
+    "图表已根据当前字段映射、聚合和筛选条件生成。": "El gráfico se ha generado con la asignación de campos, la agregación y los filtros actuales.",
+    "暂时无法生成图表": "No se puede generar el gráfico",
+    "图表生成失败，请检查字段配置。": "No se pudo generar el gráfico. Comprueba la configuración de los campos.",
+    "图表正在刷新，请重新生成。": "El gráfico se está actualizando. Vuelve a generarlo.",
+    "图表渲染遇到问题，请检查配置后重试。": "No se pudo mostrar el gráfico. Comprueba la configuración e inténtalo de nuevo.",
+    "文件格式不支持，请上传 Excel 文件。": "Formato no compatible. Sube un archivo Excel.",
+    "正在读取工作簿…": "Leyendo el libro…",
+    "工作簿没有可读取的工作表。": "El libro no contiene hojas que se puedan leer.",
+    "请检查文件格式或文件是否损坏。": "Comprueba el formato del archivo o si está dañado.",
+    "源行": "Fila de origen",
+    "气泡半径": "Radio de burbuja",
+    "有效点": "puntos válidos",
+    "展示抽样": "muestra mostrada",
+    "有效样本": "muestras válidas",
+    "个区间": "intervalos",
+    "分箱数可在左侧调整": "Ajusta el número de intervalos a la izquierda",
+    "聚合": "Agregación",
+    "条筛选后记录": "filas filtradas",
+    "个分类 / 系列组合": "combinaciones de categoría / serie",
+    "纵轴指标": "Métricas del eje Y",
+    "右侧次轴": "Eje secundario derecho",
+    "系列": "Serie",
+    "无": "Ninguno",
+    "横轴": "Eje X",
+    "大小": "Tamaño",
+    "指标值 / 聚合值": "Métrica / valor agregado",
+    "行": "Fila",
+    "空行": "Fila vacía",
+    "Excel图表": "Gráfico de Excel",
+    "已读取 {filename}，共 {count} 个工作表。": "Se ha cargado {filename} con {count} hoja(s).",
+    "读取失败：{detail}": "Error al leer el libro: {detail}",
+    "已按第 {row} 行、{depth} 层表头重新解析。": "Se ha vuelto a procesar desde la fila {row} con una profundidad de encabezado de {depth}.",
+    "(空白)": "(En blanco)",
+    "字段": "Campo",
+    "当前筛选条件没有匹配的记录。": "Ningún registro coincide con los filtros actuales.",
+    "这个表头设置下没有可用数据行。": "No hay filas de datos disponibles con esta configuración de encabezados.",
+    "本地读取 Excel，配置横轴、纵轴、多指标、系列分组、聚合和筛选，生成多类型数据图表。": "Lee Excel localmente, asigna los ejes X e Y y varias métricas, agrupa series, agrega y filtra datos y genera gráficos.",
+    "柱状图": "Gráfico de columnas", "条形图": "Gráfico de barras", "折线图": "Gráfico de líneas", "曲线面积图": "Gráfico de área suavizada", "饼图": "Gráfico circular", "圆环图": "Gráfico de anillo", "矩形树图": "Mapa de árbol", "漏斗图": "Gráfico de embudo", "直方图": "Histograma", "词云": "Nube de palabras", "散点图": "Gráfico de dispersión", "气泡图": "Gráfico de burbujas", "雷达图": "Gráfico de radar",
+    "图表": "Gráfico", "图表已重置": "Se han restablecido los ajustes del gráfico.", "源数据第": "Fila de origen", "Excel chart": "Gráfico de Excel", "Search language": "Idioma", "Language": "Idioma"
+}
+  };
+  const localeCodes={en:'en-US',zh:'zh-CN',es:'es-ES'};
+  const htmlLangs={en:'en',zh:'zh-CN',es:'es'};
+  const textSources=new WeakMap(), attrSources=new WeakMap();
+  const skipI18nSelector='#languageSelect,#languageLabel,#fileName,#notice,#chartNotice,#chartTitle,#chartCaption,#emptyState,#mappingHelp,#xFieldLabel,#measureLabel,#measureCount,#selectAllMeasures,#measureList,#filterList,#sheetSelect,#headerRowSelect,#xFieldSelect,#seriesFieldSelect,#sizeFieldSelect,#secondaryMeasureSelect';
+  function tr(key,vars={}){
+    let value=(I18N[state.lang]&&I18N[state.lang][key])||key;
+    return String(value).replace(/\{([a-zA-Z0-9_]+)\}/g,(m,k)=>vars[k]===undefined?m:String(vars[k]));
+  }
+  function langCode(){return localeCodes[state.lang]||'en-US';}
+  function translateStaticDOM(){
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+      if(node.parentElement?.closest(skipI18nSelector))continue;
+      if(!textSources.has(node))textSources.set(node,node.nodeValue);
+      const source=textSources.get(node),trimmed=source.trim();
+      if(!trimmed)continue;
+      const localized=tr(trimmed);
+      if(localized!==trimmed){const lead=source.match(/^\s*/)?.[0]||'',tail=source.match(/\s*$/)?.[0]||'';node.nodeValue=lead+localized+tail;}
+      else if(node.nodeValue!==source && state.lang==='zh')node.nodeValue=source;
+    }
+    const attrNames=['placeholder','title','aria-label','label'];
+    document.querySelectorAll('body *').forEach(el=>{
+      if(el.closest(skipI18nSelector))return;
+      attrNames.forEach(name=>{
+        if(!el.hasAttribute(name))return;
+        let sources=attrSources.get(el);if(!sources){sources={};attrSources.set(el,sources);}
+        if(!(name in sources))sources[name]=el.getAttribute(name);
+        const original=sources[name],localized=tr(original);
+        if(el.getAttribute(name)!==localized)el.setAttribute(name,localized);
+      });
+    });
+  }
+  function localeLabel(){return state.lang==='zh'?'语言':state.lang==='es'?'Idioma':'Language';}
+  function chartName(type){return tr(chartNames[type]||type);}
+  function canonicalMessage(message){
+    const m=String(message||'');
+    if(state.lang!=='zh'){const dict=I18N[state.lang]||{};for(const key of Object.keys(dict)){if(dict[key]===m)return key;}}
+    return m;
+  }
+  function localizedNotice(message){
+    let m=String(message||'');
+    let hit=m.match(/^已读取 (.+)，共 (\d+) 个工作表。$/);
+    if(hit)return tr('已读取 {filename}，共 {count} 个工作表。',{filename:hit[1],count:hit[2]});
+    hit=m.match(/^读取失败：(.*)$/);
+    if(hit)return tr('读取失败：{detail}',{detail:hit[1]});
+    hit=m.match(/^已按第 (\d+) 行、(\d+) 层表头重新解析。$/);
+    if(hit)return tr('已按第 {row} 行、{depth} 层表头重新解析。',{row:hit[1],depth:hit[2]});
+    return tr(m);
+  }
+  function setLanguage(lang,persist=true){
+    state.lang=['en','zh','es'].includes(lang)?lang:'en';
+    document.documentElement.lang=htmlLangs[state.lang];
+    $('languageSelect').value=state.lang;
+    $('languageLabel').textContent=localeLabel();
+    $('languageSelect').setAttribute('aria-label',localeLabel());
+    document.title=tr('Excel 数据分析与图表工作台');
+    const desc=document.querySelector('meta[name="description"]');
+    if(desc)desc.content=tr('本地读取 Excel，配置横轴、纵轴、多指标、系列分组、聚合和筛选，生成多类型数据图表。');
+    translateStaticDOM();
+    updateTypeFields();
+    if(state.headers.length)populateFields();
+    else {
+      $('measureCount').textContent=tr('等待识别');$('selectAllMeasures').textContent=tr('全选');$('measureList').innerHTML=`<span class=\"help\">${tr('上传数据后识别字段')}</span>`;$('measureSearch').disabled=true;$('selectAllMeasures').disabled=true;
+      if(!state.workbook){$('sheetSelect').options[0].textContent=tr('请先上传文件');$('headerRowSelect').options[0].textContent=tr('自动识别');}
+      if(!$('xFieldSelect').options.length||!state.headers.length){$('xFieldSelect').innerHTML=`<option>${tr('上传数据后选择')}</option>`;$('seriesFieldSelect').innerHTML=`<option value=\"none\">${tr('不分组')}</option>`;$('sizeFieldSelect').innerHTML=`<option value=\"auto\">${tr('统一大小')}</option>`;$('secondaryMeasureSelect').innerHTML=`<option value=\"none\">${tr('不使用次坐标轴')}</option>`;}
+    }
+    renderFilters();
+    if(state.matrix.length)updateHeaderControls();
+    updateStats();
+    $('chartTitle').textContent=tr('图表预览');
+    $('chartCaption').textContent=tr('上传工作簿并配置横轴、纵轴和系列对比维度。');
+    if(!state.workbook){$('emptyState').querySelector('strong').textContent=tr('从复杂表格中发现数据关系');$('emptyState').querySelector('span').innerHTML=`${tr('配置 X 轴、多个 Y 指标、系列分组与聚合方式')}<br>${tr('图表会自动汇总并对比不同分类或业务组别')}`;}
+    [ $('notice'), $('chartNotice') ].forEach(el=>{if(el&&el.__sourceMessage)notice(el.__sourceMessage,el.__sourceType||'info',el);});
+    if(state.rows.length)generateChart();
+    else if(state.workbook)showEmpty(tr('这个表头设置下没有可用数据行。'));
+    if(persist){try{localStorage.setItem('excelChartLanguage',state.lang);}catch(e){}}
+  }
+  const palette=['#5968df','#24a39a','#eea64e','#e47791','#927bd6','#5a9bd3','#9bb34e','#cf8bc1','#75869c','#d7b64e','#df8050','#58a99a','#7d8ce8','#d18d60','#6b9fae'];
+  const chartNames={column:'柱状图',bar:'条形图',line:'折线图',area:'曲线面积图',pie:'饼图',doughnut:'圆环图',treemap:'矩形树图',funnel:'漏斗图',histogram:'直方图',wordcloud:'词云',scatter:'散点图',bubble:'气泡图',radar:'雷达图'};
+  const $notice=$('notice');
+  function notice(message,type='info',target=$notice){
+    const source=canonicalMessage(message||'');
+    if(target){target.__sourceMessage=source;target.__sourceType=type;}
+    const output=localizedNotice(source);target.textContent=output;target.className=output?`notice ${type}`:'notice';
+  }
+  function text(v){if(v===null||v===undefined)return '';if(v instanceof Date&&!Number.isNaN(v.getTime()))return v.toLocaleDateString(langCode());return String(v).trim();}
+  function numeric(v){
+    if(typeof v==='number'&&Number.isFinite(v))return v;
+    if(v===null||v===undefined||v instanceof Date)return null;
+    let s=String(v).trim();if(!s||['-','—','N/A','NA','null','无'].includes(s))return null;
+    const percent=/%$/.test(s),negative=/^\(.*\)$/.test(s);s=s.replace(/^\((.*)\)$/,'$1').replace(/[￥¥$€£,，\s]/g,'').replace(/%$/,'');
+    const n=Number(s);if(!Number.isFinite(n))return null;return (negative?-n:n)/(percent?100:1);
+  }
+  function isDate(v){return v instanceof Date&&!Number.isNaN(v.getTime());}
+  function fmt(v){if(!Number.isFinite(v))return '—';return Number(v).toLocaleString(langCode(),{maximumFractionDigits:2});}
+  function shortDate(v){if(isDate(v))return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;return text(v);}
+  function uniqueName(s,used){let name=s||`${tr('未命名字段')}`,base=name,i=2;while(used.has(name)){name=`${base} (${i++})`;}used.add(name);return name;}
+  function setOptions(select,items,selected){select.innerHTML='';items.forEach(item=>{const o=document.createElement('option');o.value=String(item.value);o.textContent=item.label;select.appendChild(o);});if(selected!==undefined&&items.some(x=>String(x.value)===String(selected)))select.value=String(selected);}
+  function detectHeaderRow(matrix){
+    const limit=Math.min(matrix.length,35);let best=0,bestScore=-Infinity;
+    for(let r=0;r<limit;r++){
+      const cells=(matrix[r]||[]).map(text),non=cells.filter(Boolean);if(non.length<2)continue;
+      const unique=new Set(non.map(x=>x.toLowerCase())).size;
+      const numericCount=(matrix[r]||[]).filter(v=>numeric(v)!==null).length;
+      const nextRows=matrix.slice(r+1,r+6);let nextNumeric=0,nextFilled=0;
+      nextRows.forEach(row=>(row||[]).forEach(v=>{if(v!==null&&v!==undefined&&text(v)!=='')nextFilled++;if(numeric(v)!==null)nextNumeric++;}));
+      const textCount=non.filter(v=>numeric(v)===null).length;
+      const score=non.length*3+unique*1.3+textCount*.8-numericCount*.5+(nextFilled?Math.min(nextNumeric/nextFilled,1)*3:0)-(non.length===1?8:0);
+      if(score>bestScore){bestScore=score;best=r;}
+    }
+    return best;
+  }
+  function expandMerges(matrix,ws,start,end){
+    const copy=matrix.map(row=>(row||[]).slice());
+    (ws['!merges']||[]).forEach(m=>{
+      if(m.e.r<start||m.s.r>end)return;
+      const val=(copy[m.s.r]||[])[m.s.c];
+      for(let r=Math.max(start,m.s.r);r<=Math.min(end,m.e.r);r++)for(let c=m.s.c;c<=m.e.c;c++){copy[r]=copy[r]||[];if(copy[r][c]===null||copy[r][c]===undefined||copy[r][c]==='')copy[r][c]=val;}
+    });
+    return copy;
+  }
+  function buildTable(){
+    const ws=state.workbook.Sheets[state.sheetName];const start=Math.max(0,Number(state.headerRow)||0);const depth=Math.max(1,Math.min(4,Number(state.headerDepth)||1));const end=Math.min(state.matrix.length-1,start+depth-1);
+    const matrix=expandMerges(state.matrix,ws,start,end);const width=Math.max(0,...matrix.map(r=>(r||[]).length));
+    const used=new Set();const allHeaders=[];
+    for(let c=0;c<width;c++){
+      let parts=[];
+      for(let r=start;r<=end;r++){const v=text((matrix[r]||[])[c]);if(v&&(!parts.length||parts[parts.length-1]!==v))parts.push(v);}
+      let name=state.headerMode==='last'?text((matrix[end]||[])[c]):parts.join(' / ');
+      allHeaders.push(uniqueName(name||`${tr('字段')} ${c+1}`,used));
+    }
+    const body=[];for(let r=end+1;r<state.matrix.length;r++){const row=state.matrix[r]||[];if(row.some(v=>v!==null&&v!==undefined&&text(v)!==''))body.push({sourceRow:r+1,values:Array.from({length:width},(_,c)=>row[c]===undefined?null:row[c])});}
+    const keep=[];for(let c=0;c<width;c++){if(body.some(r=>r.values[c]!==null&&r.values[c]!==undefined&&text(r.values[c])!==''))keep.push(c);}
+    state.headers=keep.map(c=>allHeaders[c]);state.rows=body.map(r=>({sourceRow:r.sourceRow,values:keep.map(c=>r.values[c])}));
+    profileColumns();populateFields();updateStats();$('generateBtn').disabled=!state.rows.length||!state.headers.length;$('addFilterBtn').disabled=!state.headers.length;$('reparseBtn').disabled=false;
+    if(state.rows.length)generateChart();else showEmpty(tr('这个表头设置下没有可用数据行。'));
+  }
+  function profileColumns(){
+    state.profiles=state.headers.map((name,i)=>{
+      const vals=state.rows.map(r=>r.values[i]).filter(v=>v!==null&&v!==undefined&&text(v)!=='');const numbers=vals.filter(v=>numeric(v)!==null);const dates=vals.filter(isDate);const distinct=new Set(vals.map(v=>isDate(v)?v.getTime():String(v))).size;
+      let kind='文本 / 分类';if(vals.length&&numbers.length/vals.length>=.7)kind='数值';else if(vals.length&&dates.length/vals.length>=.6)kind='日期';else if(distinct<=Math.max(20,vals.length*.25))kind='分类';
+      return {name,index:i,kind,nonEmpty:vals.length,missing:state.rows.length-vals.length,distinct,numericCount:numbers.length,values:vals};
+    });
+  }
+  function fillColumnSelect(select,{none=false,numericOnly=false,selected}={}){
+    const items=[];if(none)items.push({value:'none',label:tr('不分组 / 无')});
+    state.headers.forEach((h,i)=>{if(!numericOnly||state.profiles[i]?.numericCount)items.push({value:i,label:`${h}${state.profiles[i]?.kind==='数值'?` · ${tr('数值')}`:state.profiles[i]?.kind==='日期'?` · ${tr('日期')}`:''}`});});
+    setOptions(select,items,selected);
+    select.disabled=!items.length;
+  }
+  function populateFields(){
+    const old={x:$('xFieldSelect').value,series:$('seriesFieldSelect').value,size:$('sizeFieldSelect').value,secondary:$('secondaryMeasureSelect').value};
+    fillColumnSelect($('xFieldSelect'),{selected:old.x});fillColumnSelect($('seriesFieldSelect'),{none:true,selected:old.series||'none'});fillColumnSelect($('sizeFieldSelect'),{none:true,numericOnly:true,selected:old.size||'none'});fillColumnSelect($('secondaryMeasureSelect'),{none:true,numericOnly:true,selected:old.secondary||'none'});
+    const categorical=state.profiles.find(p=>p.kind!=='数值')?.index??0;$('xFieldSelect').value=old.x!==''&&Number(old.x)<state.headers.length?old.x:String(categorical);
+    $('seriesFieldSelect').value=old.series&&old.series!=='undefined'?old.series:'none';$('sizeFieldSelect').value=old.size&&old.size!=='undefined'?old.size:'none';
+    const numericProfiles=state.profiles.filter(p=>p.numericCount>0);const prev=state.selectedMeasures.filter(i=>numericProfiles.some(p=>p.index===i));state.selectedMeasures=prev.length?prev:numericProfiles.slice(0,Math.min(2,numericProfiles.length)).map(p=>p.index);
+    renderMeasureList();
+    $('xFieldSelect').disabled=!state.headers.length;$('seriesFieldSelect').disabled=!state.headers.length;$('sizeFieldSelect').disabled=!numericProfiles.length;$('secondaryMeasureSelect').disabled=!numericProfiles.length;
+    updateTypeFields();
+  }
+  function visibleMeasureProfiles(){
+    const candidates=state.profiles.filter(p=>p.numericCount>0);
+    const query=($('measureSearch')?.value||'').trim().toLocaleLowerCase();
+    return candidates.filter(p=>!query||p.name.toLocaleLowerCase().includes(query));
+  }
+  function updateMeasureControls(){
+    const candidates=state.profiles.filter(p=>p.numericCount>0),visible=visibleMeasureProfiles();
+    const selected=state.selectedMeasures.filter(i=>candidates.some(p=>p.index===i)).length;
+    $('measureCount').textContent=candidates.length?`${tr('已选')} ${selected} / ${candidates.length}`:tr('未识别数值列');
+    const btn=$('selectAllMeasures');
+    const allVisible=visible.length>0&&visible.every(p=>state.selectedMeasures.includes(p.index));
+    btn.textContent=allVisible?tr('取消全选'):tr('全选');
+    btn.title=allVisible?tr('取消当前可见字段的选择'):tr('选择当前可见的数值字段');
+    btn.disabled=!visible.length;
+    $('measureSearch').disabled=!candidates.length;
+    $('clearMeasureSearch').classList.toggle('visible',Boolean($('measureSearch').value));
+  }
+  function renderMeasureList(){
+    const wrap=$('measureList');wrap.innerHTML='';
+    const candidates=state.profiles.filter(p=>p.numericCount>0),visible=visibleMeasureProfiles();
+    if(!candidates.length){wrap.innerHTML=`<div class="measure-empty">${tr('暂未识别到数值列')}<br>${tr('可切换聚合方式为“记录数”统计行数')}</div>`;updateMeasureControls();return;}
+    if(!visible.length){wrap.innerHTML=`<div class="measure-empty">${tr('没有找到匹配的数值字段')}</div>`;updateMeasureControls();return;}
+    visible.forEach(p=>{
+      const label=document.createElement('label');label.className='check-item';label.setAttribute('role','listitem');
+      const cb=document.createElement('input');cb.type='checkbox';cb.value=p.index;cb.checked=state.selectedMeasures.includes(p.index);cb.setAttribute('aria-label',`${tr('选择纵轴指标')}：${p.name}`);
+      cb.addEventListener('change',()=>{
+        if(cb.checked){if(!state.selectedMeasures.includes(p.index))state.selectedMeasures.push(p.index);}
+        else state.selectedMeasures=state.selectedMeasures.filter(x=>x!==p.index);
+        if(state.selectedMeasures.length===0&&$('aggregateSelect').value!=='rows')notice('至少选择一个纵轴数值指标，或将聚合方式切换为“记录数”。','warn',$('chartNotice'));
+        else notice('', 'info', $('chartNotice'));
+        updateMeasureControls();
+      });
+      const name=document.createElement('span');name.textContent=p.name;name.title=p.name;
+      const meta=document.createElement('span');meta.className='field-type';meta.textContent=`${p.nonEmpty.toLocaleString(langCode())} ${tr('个值')}`;
+      label.append(cb,name,meta);wrap.appendChild(label);
+    });
+    updateMeasureControls();
+  }
+  function updateStats(filtered=state.rows.length){$('statRows').textContent=state.rows.length.toLocaleString(langCode());$('statCols').textContent=state.headers.length.toLocaleString(langCode());$('statNumeric').textContent=state.profiles.filter(p=>p.numericCount>0).length.toLocaleString(langCode());$('statFiltered').textContent=Number(filtered).toLocaleString(langCode());}
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  function addFilter(){const id=state.nextFilterId++;state.filters.push({id,field:0,op:'contains',value:''});renderFilters();}
+  function renderFilters(){const wrap=$('filterList');wrap.innerHTML='';if(!state.filters.length){wrap.innerHTML=`<div class="help">${tr('没有筛选条件，当前使用全部记录。')}</div>`;return;}
+    state.filters.forEach(f=>{const row=document.createElement('div');row.className='filter-row';const field=document.createElement('select');state.headers.forEach((h,i)=>{const o=document.createElement('option');o.value=i;o.textContent=h;field.append(o);});field.value=f.field;field.addEventListener('change',()=>{f.field=Number(field.value);});
+      const op=document.createElement('select');[['contains','包含'],['eq','等于'],['neq','不等于'],['gt','大于'],['gte','大于等于'],['lt','小于'],['lte','小于等于'],['empty','为空'],['notEmpty','非空']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=tr(l);op.append(o);});op.value=f.op;op.addEventListener('change',()=>{f.op=op.value;value.disabled=['empty','notEmpty'].includes(f.op);});
+      const value=document.createElement('input');value.type='text';value.placeholder=tr('筛选值');value.value=f.value;value.disabled=['empty','notEmpty'].includes(f.op);value.addEventListener('input',()=>{f.value=value.value;});
+      const del=document.createElement('button');del.className='remove-filter';del.type='button';del.textContent='×';del.title=tr('删除条件');del.addEventListener('click',()=>{state.filters=state.filters.filter(x=>x.id!==f.id);renderFilters();});row.append(field,op,value,del);
+    });
+  }
+  function matchesFilter(v,f){const s=text(v),q=f.value.trim();if(f.op==='empty')return s==='';if(f.op==='notEmpty')return s!=='';const a=numeric(v),b=numeric(q);if(['gt','gte','lt','lte'].includes(f.op)&&a!==null&&b!==null){return f.op==='gt'?a>b:f.op==='gte'?a>=b:f.op==='lt'?a<b:a<=b;}const aa=s.toLowerCase(),bb=q.toLowerCase();return f.op==='contains'?aa.includes(bb):f.op==='eq'?aa===bb:f.op==='neq'?aa!==bb:f.op==='gt'?aa>bb:f.op==='gte'?aa>=bb:f.op==='lt'?aa<bb:aa<=bb;}
+  function filteredRows(){return state.rows.filter(r=>state.filters.every(f=>matchesFilter(r.values[f.field],f)));}
+  function labelOf(v){return isDate(v)?shortDate(v):text(v)||tr('(空白)');}
+  function aggregate(vals,rows,metricIndex){const nums=vals.map(numeric).filter(v=>v!==null);switch($('aggregateSelect').value){case'rows':return rows.length;case'count':return vals.filter(v=>v!==null&&v!==undefined&&text(v)!=='').length;case'distinct':return new Set(vals.filter(v=>v!==null&&v!==undefined&&text(v)!=='').map(text)).size;case'min':return nums.length?Math.min(...nums):0;case'max':return nums.length?Math.max(...nums):0;case'median':if(!nums.length)return 0;nums.sort((a,b)=>a-b);return nums.length%2?nums[(nums.length-1)/2]:(nums[nums.length/2-1]+nums[nums.length/2])/2;case'avg':return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0;default:return nums.reduce((a,b)=>a+b,0);}}
+  function aggregateGrid(rows,xIndex,seriesIndex,measureIndices){
+    // One-pass aggregation keeps wide/large business tables responsive.
+    const categories=[],groups=[],seenX=new Set(),seenS=new Set(),accumulators=new Map();
+    const agg=$('aggregateSelect').value;
+    const metrics=(agg==='rows'||!measureIndices.length)?[null]:measureIndices;
+    rows.forEach(r=>{
+      const x=labelOf(r.values[xIndex]);
+      const group=seriesIndex===null?tr('全部'):labelOf(r.values[seriesIndex]);
+      if(!seenX.has(x)){seenX.add(x);categories.push(x);}
+      if(!seenS.has(group)){seenS.add(group);groups.push(group);}
+      const key=JSON.stringify([x,group]);
+      let cell=accumulators.get(key);
+      if(!cell){cell={rowCount:0,metrics:new Map()};accumulators.set(key,cell);}
+      cell.rowCount++;
+      metrics.forEach(mi=>{
+        if(mi===null)return;
+        let a=cell.metrics.get(mi);
+        if(!a){a={raw:[],nums:[],sum:0,min:Infinity,max:-Infinity};cell.metrics.set(mi,a);}
+        const raw=r.values[mi];
+        if(raw!==null&&raw!==undefined&&text(raw)!==''){
+          a.raw.push(raw);
+          const n=numeric(raw);
+          if(n!==null){a.nums.push(n);a.sum+=n;if(n<a.min)a.min=n;if(n>a.max)a.max=n;}
+        }
+      });
+    });
+    function finish(cell,mi){
+      if(!cell)return 0;
+      if(mi===null||agg==='rows')return cell.rowCount;
+      const a=cell.metrics.get(mi);if(!a)return 0;
+      if(agg==='count')return a.raw.length;
+      if(agg==='distinct')return new Set(a.raw.map(text)).size;
+      if(!a.nums.length)return 0;
+      if(agg==='avg')return a.sum/a.nums.length;
+      if(agg==='min')return a.min;
+      if(agg==='max')return a.max;
+      if(agg==='median'){const sorted=a.nums.slice().sort((u,v)=>u-v),mid=Math.floor(sorted.length/2);return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;}
+      return a.sum;
+    }
+    const grid={};
+    metrics.forEach(mi=>{
+      const metricName=mi===null?tr('记录数'):state.headers[mi];
+      groups.forEach(group=>{
+        const key=seriesIndex===null?metricName:`${group} · ${metricName}`;
+        grid[key]={label:key,metricIndex:mi,values:categories.map(cat=>finish(accumulators.get(JSON.stringify([cat,group])),mi))};
+      });
+    });
+    let indices=categories.map((_,i)=>i);
+    const sort=$('sortSelect').value;
+    const totals=indices.map(i=>Object.values(grid).reduce((sum,d)=>sum+(Number(d.values[i])||0),0));
+    if(sort==='labelAsc')indices.sort((a,b)=>categories[a].localeCompare(categories[b],langCode(),{numeric:true}));
+    else if(sort==='labelDesc')indices.sort((a,b)=>categories[b].localeCompare(categories[a],langCode(),{numeric:true}));
+    else if(sort==='valueDesc')indices.sort((a,b)=>totals[b]-totals[a]);
+    else if(sort==='valueAsc')indices.sort((a,b)=>totals[a]-totals[b]);
+    const top=$('topNSelect').value;if(top!=='all')indices=indices.slice(0,Number(top));
+    const sortedCats=indices.map(i=>categories[i]);Object.values(grid).forEach(d=>d.values=indices.map(i=>d.values[i]));
+    return {categories:sortedCats,datasets:Object.values(grid),groups,metricCount:metrics.length};
+  }
+  function selectedMetrics(){const ids=state.selectedMeasures.filter(i=>state.profiles[i]?.numericCount>0);if(ids.length)return ids;if($('aggregateSelect').value==='rows')return [];throw new Error('请至少勾选一个纵轴数值指标，或选择“记录数”聚合方式。');}
+  function updateTypeFields(){const type=$('chartTypeSelect').value;const xLabel=$('xFieldLabel'),mLabel=$('measureLabel');const scatter=['scatter','bubble'].includes(type),hist=type==='histogram';
+    xLabel.textContent=scatter?tr('X 轴数值字段'):hist?tr('样本数值字段'):tr('横轴 / 分类字段');mLabel.textContent=scatter?tr('Y 轴数值指标（仅取第一个）'):hist?tr('用于分析的数值字段'):tr('纵轴 / 数值指标（可多选）');
+    $('binsFieldWrap').classList.toggle('hidden',!hist);$('sizeFieldWrap').classList.toggle('hidden',type!=='bubble');$('seriesFieldWrap').classList.toggle('hidden',hist);$('measureFieldWrap').classList.toggle('hidden',hist);$('secondaryMeasureWrap').classList.toggle('hidden',!['column','line','area'].includes(type));$('stackSelect').disabled=!['column','bar','area'].includes(type);$('aggregateSelect').disabled=scatter||hist;
+    $('mappingHelp').textContent=scatter?tr('散点/气泡图必须选择数值型 X、Y 字段；系列字段可用于按部门、产品或地区着色。气泡图还可选择第三个数值字段控制点大小。'):hist?tr('直方图选择一个数值字段，系统按区间统计频数；分箱数可调整。'):type==='radar'?tr('雷达图按 X 轴分类聚合，可勾选多个指标对比不同类别的能力画像。'):['pie','doughnut','treemap','wordcloud','funnel'].includes(type)?tr('此类图表使用 X 轴分类 + 一个主指标。若选择系列维度，会将分类与系列组合后展示。'):tr('X 轴选择日期、月份、地区、产品等维度；纵轴可多选销售额、利润、数量等指标；系列维度用于渠道、区域、部门之间的对比。');
+  }
+  // Keep exactly one Chart.js instance attached to the shared canvas.
+  // Chart.getChart() also catches instances that are no longer referenced by state.chart.
+  function destroyActiveChart(){
+    const canvas=$('chartCanvas');
+    const instances=new Set();
+    if(state.chart)instances.add(state.chart);
+    if(typeof Chart!=='undefined'&&typeof Chart.getChart==='function'){
+      const registered=Chart.getChart(canvas);
+      if(registered)instances.add(registered);
+    }
+    for(const instance of instances){
+      try{if(typeof instance.stop==='function')instance.stop();}catch(e){console.warn('Unable to stop previous chart animation:',e);}
+      try{if(typeof instance.destroy==='function')instance.destroy();}catch(e){console.warn('Unable to destroy previous chart instance:',e);}
+    }
+    state.chart=null;
+  }
+  function drawEmpty(message){destroyActiveChart();$('chartWrap').classList.add('hidden');$('emptyState').classList.remove('hidden');$('emptyState').querySelector('strong').textContent=message||tr('暂无图表');$('emptyState').querySelector('span').textContent=tr('请调整字段映射、筛选条件或图形类型后重新生成。');$('downloadBtn').disabled=true;}
+  function chartBaseOptions(){return {responsive:true,maintainAspectRatio:false,animation:{duration:260},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:14,font:{size:10}}},tooltip:{mode:'index',intersect:false}},interaction:{mode:'index',intersect:false}};}
+  function colorFor(i,alpha=1){const c=palette[i%palette.length];if(alpha===1)return c;const hex=c.replace('#','');const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);return `rgba(${r},${g},${b},${alpha})`;}
+  function chartDatasets(grid,type){const stack=$('stackSelect').value;const secondary=['column','line','area'].includes(type)?$('secondaryMeasureSelect').value:'none';const datasets=grid.datasets.map((d,i)=>({label:d.label,data:d.values,yAxisID:secondary!=='none'&&Number(secondary)===d.metricIndex?'y2':'y',backgroundColor:(type==='line'||type==='area')?colorFor(i,.14):colorFor(i,.76),borderColor:colorFor(i),borderWidth:(type==='line'||type==='area')?2.2:1,borderRadius:['column','bar'].includes(type)?5:0,borderSkipped:false,fill:type==='area',tension:type==='area'?.35:type==='line'?.22:0,pointRadius:type==='line'||type==='area'?2.5:0,pointHoverRadius:5,stack:stack==='grouped'?`series-${i}`:'combined'}));
+    if(stack==='percent'){const totals=grid.categories.map((_,i)=>datasets.reduce((s,d)=>s+Math.max(0,Number(d.data[i])||0),0));datasets.forEach(d=>d.data=d.data.map((v,i)=>totals[i]?v/totals[i]*100:0));}
+    return datasets;
+  }
+  function groupedEntries(grid){const entries=[];grid.categories.forEach((cat,i)=>grid.datasets.forEach(d=>entries.push({label:grid.datasets.length>1?`${cat} / ${d.label}`:cat,value:Number(d.values[i])||0})));return entries;}
+  function customPlugin(draw){return {id:'excelCustomDraw',afterDraw(chart){const ctx=chart.ctx;ctx.save();draw(ctx,chart.width,chart.height);ctx.restore();}};}
+  function drawText(ctx,w,h,msg){ctx.fillStyle='#7a8498';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='12px sans-serif';ctx.fillText(tr(msg),w/2,h/2);}
+  function drawTreemap(ctx,w,h,entries){const items=entries.filter(e=>e.value>0).sort((a,b)=>b.value-a.value).slice(0,80);const total=items.reduce((s,e)=>s+e.value,0);if(!total){drawText(ctx,w,h,'矩形树图需要大于 0 的数值');return;}let x=12,y=12,rw=w-24,rh=h-24;const blocks=items.map((e,i)=>({...e,area:e.value/total*rw*rh,index:i}));let row=[],remaining=blocks.slice(),horizontal=true;
+      function worst(arr,side){if(!arr.length)return Infinity;const sum=arr.reduce((s,e)=>s+e.area,0),max=Math.max(...arr.map(e=>e.area)),min=Math.min(...arr.map(e=>e.area));return Math.max(side*side*max/(sum*sum),(sum*sum)/(side*side*min));}
+      function layoutRow(arr){const sum=arr.reduce((s,e)=>s+e.area,0);if(horizontal){const rowH=sum/rw;let xx=x;arr.forEach(e=>{const ww=e.area/rowH;paint(e,xx,y,ww,rowH);xx+=ww;});y+=rowH;rh-=rowH;}else{const rowW=sum/rh;let yy=y;arr.forEach(e=>{const hh=e.area/rowW;paint(e,x,yy,rowW,hh);yy+=hh;});x+=rowW;rw-=rowW;}}
+      function paint(e,xx,yy,ww,hh){ctx.fillStyle=colorFor(e.index,.86);ctx.fillRect(xx+1,yy+1,Math.max(0,ww-2),Math.max(0,hh-2));if(ww>58&&hh>32){ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='top';ctx.font=`600 ${Math.max(9,Math.min(13,Math.min(ww/8,hh/2.8)))}px sans-serif`;ctx.fillText(e.label,xx+6,yy+5,ww-12);if(hh>49){ctx.font='10px sans-serif';ctx.fillText(fmt(e.value),xx+6,yy+22,ww-12);}}}
+      while(remaining.length){const e=remaining[0],side=Math.min(rw,rh);if(!row.length||worst(row.concat([e]),side)<=worst(row,side)){row.push(remaining.shift());}else{layoutRow(row);row=[];horizontal=rw>=rh;}}if(row.length)layoutRow(row);
+    }
+  function drawWordCloud(ctx,w,h,entries){const items=entries.filter(e=>e.value>0).sort((a,b)=>b.value-a.value).slice(0,65);if(!items.length){drawText(ctx,w,h,'词云需要有权重的分类数据');return;}const max=items[0].value,min=Math.min(...items.map(e=>e.value));const placed=[];ctx.textAlign='center';ctx.textBaseline='middle';
+      items.forEach((e,i)=>{const font= Math.round(12+30*Math.sqrt((e.value-min)/(max-min||1)));ctx.font=`${i<5?'700':'600'} ${font}px sans-serif`;const label=String(e.label).slice(0,24),tw=ctx.measureText(label).width,th=font*1.2;let found=null;for(let t=0;t<1800;t++){const angle=t*.19,r=2.1*Math.sqrt(t);const xx=w/2+Math.cos(angle)*r,yy=h/2+Math.sin(angle)*r*.62;const box={x:xx-tw/2,y:yy-th/2,w:tw,h:th};if(box.x<8||box.y<8||box.x+box.w>w-8||box.y+box.h>h-8)continue;const overlap=placed.some(p=>!(box.x+box.w+3<p.x||p.x+p.w+3<box.x||box.y+box.h+3<p.y||p.y+p.h+3<box.y));if(!overlap){found=box;break;}}if(found){placed.push(found);ctx.fillStyle=colorFor(i);ctx.font=`${i<5?'700':'600'} ${font}px sans-serif`;ctx.fillText(label,found.x+found.w/2,found.y+found.h/2);}});
+    }
+  function drawFunnel(ctx,w,h,entries){const items=entries.filter(e=>e.value>0).slice(0,14);if(!items.length){drawText(ctx,w,h,'漏斗图需要正数值');return;}const max=items[0].value,gap=5,top=13,bottom=14,rowH=(h-top-bottom-gap*(items.length-1))/items.length,cx=w/2,maxW=w*.84,minW=Math.min(90,w*.28);items.forEach((e,i)=>{const ww=minW+(maxW-minW)*e.value/max;const next=i===items.length-1?ww*.68:minW+(maxW-minW)*items[i+1].value/max;const y=top+i*(rowH+gap);ctx.beginPath();ctx.moveTo(cx-ww/2,y);ctx.lineTo(cx+ww/2,y);ctx.lineTo(cx+next/2,y+rowH);ctx.lineTo(cx-next/2,y+rowH);ctx.closePath();ctx.fillStyle=colorFor(i,.9);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`600 ${Math.max(9,Math.min(12,rowH*.34))}px sans-serif`;ctx.fillText(`${e.label} · ${fmt(e.value)}`,cx,y+rowH/2,Math.max(40,ww-12));});}
+  function makeCustomConfig(type,entries,title){const draw=type==='treemap'?drawTreemap:type==='wordcloud'?drawWordCloud:drawFunnel;return {type:'bar',data:{labels:[],datasets:[]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:220},plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}},layout:{padding:7}},plugins:[customPlugin((ctx,w,h)=>draw(ctx,w,h,entries))]};}
+  function makePieConfig(type,entries){const labels=entries.map(e=>e.label),values=entries.map(e=>e.value);return {type:type==='pie'?'pie':'doughnut',data:{labels,datasets:[{data:values,backgroundColor:labels.map((_,i)=>colorFor(i,.88)),borderColor:'#fff',borderWidth:2,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:8,font:{size:10}}},tooltip:{callbacks:{label:c=>{const total=values.reduce((a,b)=>a+b,0);return `${c.label}: ${fmt(c.raw)} (${total?(c.raw/total*100).toFixed(1):0}%)`;}}}},cutout:type==='doughnut'?'58%':0}};}
+  function makeHistogram(rows,xIndex,seriesIndex){const nums=rows.map(r=>({x:numeric(r.values[xIndex]),s:seriesIndex===null?tr('频数'):labelOf(r.values[seriesIndex])})).filter(p=>p.x!==null);if(!nums.length)throw new Error(tr('所选样本字段没有有效数字。'));const min=Math.min(...nums.map(x=>x.x)),max=Math.max(...nums.map(x=>x.x)),bins=Number($('binsSelect').value)||10;const width=max===min?1:(max-min)/bins;const labels=Array.from({length:max===min?1:bins},(_,i)=>max===min?fmt(min):`${fmt(min+i*width)} – ${fmt(i===bins-1?max:min+(i+1)*width)}`);const groups=Array.from(new Set(nums.map(p=>p.s)));const datasets=groups.map((g,i)=>({label:g,data:labels.map((_,b)=>nums.filter(p=>p.s===g&&(max===min?b===0:(p.x>=min+b*width&&(b===bins-1?p.x<=max:p.x<min+(b+1)*width)))).length),backgroundColor:colorFor(i,.72),borderColor:colorFor(i),borderWidth:1,barPercentage:1,categoryPercentage:1}));return {labels,datasets,sampleCount:nums.length,min,max};}
+  function makeScatter(rows,type,xIndex,yIndex,sizeIndex,seriesIndex){const points=rows.map((r,i)=>({x:numeric(r.values[xIndex]),y:numeric(r.values[yIndex]),z:sizeIndex===null?null:numeric(r.values[sizeIndex]),label:seriesIndex===null?`${tr('源行')} ${r.sourceRow}`:labelOf(r.values[seriesIndex]),source:r})).filter(p=>p.x!==null&&p.y!==null);if(!points.length)throw new Error(tr('X 轴和 Y 轴字段都需要有效数值。'));const cap=1800;const sampled=points.length>cap?points.filter((_,i)=>i%Math.ceil(points.length/cap)===0).slice(0,cap):points;const groups=Array.from(new Set(sampled.map(p=>p.label)));const datasets=groups.map((g,i)=>{const sub=sampled.filter(p=>p.label===g);const sizes=sub.map(p=>p.z).filter(v=>v!==null);const lo=sizes.length?Math.min(...sizes):0,hi=sizes.length?Math.max(...sizes):0;return {label:g,data:sub.map(p=>({x:p.x,y:p.y,r:type==='bubble'?(p.z===null||hi===lo?8:4+22*Math.sqrt(Math.max(0,p.z-lo)/(hi-lo))):undefined,_label:p.label,_row:p.source.sourceRow})),backgroundColor:colorFor(i,.56),borderColor:colorFor(i),borderWidth:1,pointRadius:type==='bubble'?undefined:5,pointHoverRadius:7};});return {datasets,count:points.length,shown:sampled.length};}
+  function generateChart(){
+    if(!state.rows.length)return;
+    // Destroy the previous chart before doing any work. This makes every redraw path
+    // (type/field change, filters, reset, explicit generate) safe on the same canvas.
+    destroyActiveChart();
+    let config,title,caption;const type=$('chartTypeSelect').value,rows=filteredRows();
+    try{
+      if(!rows.length)throw new Error(tr('当前筛选条件没有匹配的记录。'));
+      const xIndex=Number($('xFieldSelect').value),seriesValue=$('seriesFieldSelect').value,seriesIndex=seriesValue==='none'?null:Number(seriesValue);
+      if(!Number.isInteger(xIndex)||!state.headers[xIndex])throw new Error(tr('请选择一个 X 轴字段。'));
+      if(type==='scatter'||type==='bubble'){
+        const metric=selectedMetrics()[0];if(metric===undefined)throw new Error(tr('请至少勾选一个纵轴数值指标，或选择“记录数”聚合方式。'));
+        const sizeValue=$('sizeFieldSelect').value,sizeIndex=type==='bubble'&&sizeValue!=='none'?Number(sizeValue):null;
+        const result=makeScatter(rows,type,xIndex,metric,sizeIndex,seriesIndex);
+        config={type:type==='bubble'?'bubble':'scatter',data:{datasets:result.datasets},options:{...chartBaseOptions(),plugins:{...chartBaseOptions().plugins,tooltip:{callbacks:{label:c=>`${c.raw._label} · ${tr('横轴')}: ${fmt(c.raw.x)}, ${tr('纵轴指标')}: ${fmt(c.raw.y)}${c.raw.r?`, ${tr('气泡半径')}: ${fmt(c.raw.r)}`:''} (${tr('源行')} ${c.raw._row})`}}},scales:{x:{title:{display:true,text:state.headers[xIndex]},grid:{color:'#edf0f5'}},y:{title:{display:true,text:state.headers[metric]},grid:{color:'#edf0f5'}}}}};
+        title=`${chartName(type)} · ${state.headers[xIndex]} × ${state.headers[metric]}`;
+        caption=`${tr('横轴')}: ${state.headers[xIndex]} · ${tr('纵轴指标')}: ${state.headers[metric]}${sizeIndex===null?'':` · ${tr('大小')}: ${state.headers[sizeIndex]}`} · ${result.count.toLocaleString(langCode())} ${tr('有效点')}${result.shown<result.count?` (${tr('展示抽样')} ${result.shown.toLocaleString(langCode())})`:''}`;
+      }else if(type==='histogram'){
+        if(state.profiles[xIndex]?.numericCount===0)throw new Error(tr('直方图需要在样本数值字段中选择数值列。'));
+        const result=makeHistogram(rows,xIndex,seriesIndex);
+        config={type:'bar',data:{labels:result.labels,datasets:result.datasets},options:{...chartBaseOptions(),plugins:{...chartBaseOptions().plugins,legend:{display:result.datasets.length>1}},scales:{x:{title:{display:true,text:`${state.headers[xIndex]} ${tr('区间')}`},grid:{display:false},ticks:{maxRotation:35,minRotation:0}},y:{beginAtZero:true,title:{display:true,text:tr('频数')},grid:{color:'#edf0f5'}}}}};
+        title=`${state.headers[xIndex]} · ${chartName(type)}`;
+        caption=`${result.sampleCount.toLocaleString(langCode())} ${tr('有效样本')} · ${result.labels.length} ${tr('个区间')} · ${tr('分箱数可在左侧调整')}`;
+      }else{
+        const metrics=selectedMetrics(),grid=aggregateGrid(rows,xIndex,seriesIndex,metrics);
+        if(!grid.categories.length)throw new Error(tr('没有可用于图表的分类数据。'));
+        if(['pie','doughnut','treemap','wordcloud','funnel'].includes(type)){
+          const entries=groupedEntries(grid).filter(e=>Number.isFinite(e.value)&&(['pie','doughnut','treemap','wordcloud'].includes(type)?e.value>0:true));
+          if(!entries.length)throw new Error(tr('没有可用的分类数值。'));
+          if(type==='pie'||type==='doughnut'){
+            const sorted=entries.sort((a,b)=>b.value-a.value),final=sorted.length>14?[...sorted.slice(0,13),{label:tr('其他'),value:sorted.slice(13).reduce((s,e)=>s+e.value,0)}]:sorted;
+            config=makePieConfig(type,final);
+          }else if(type==='treemap'||type==='wordcloud'){const sorted=entries.sort((a,b)=>b.value-a.value).slice(0,100);config=makeCustomConfig(type,sorted);}
+          else config=makeCustomConfig(type,entries);
+          title=`${state.headers[xIndex]} · ${chartName(type)}`;
+          caption=`${tr('聚合')}: ${$('aggregateSelect').selectedOptions[0].textContent} · ${rows.length.toLocaleString(langCode())} ${tr('条筛选后记录')} · ${entries.length} ${tr('个分类 / 系列组合')}`;
+        }else{
+          const datasets=chartDatasets(grid,type),horizontal=type==='bar',secondary=$('secondaryMeasureSelect').value!=='none'&&['column','line','area'].includes(type),stack=$('stackSelect').value,stacked=stack!=='grouped'&&!secondary,pct=stack==='percent'&&!secondary;
+          config={type:['line','area'].includes(type)?'line':'bar',data:{labels:grid.categories,datasets},options:{...chartBaseOptions(),indexAxis:horizontal?'y':'x',plugins:{...chartBaseOptions().plugins,legend:{display:datasets.length>1,position:'bottom'}},scales:{x:{stacked,grid:{display:horizontal?true:false,color:'#edf0f5'},title:{display:true,text:horizontal?tr('指标值 / 聚合值'):state.headers[xIndex]}},y:{stacked,beginAtZero:true,position:'left',grid:{color:'#edf0f5'},title:{display:true,text:horizontal?state.headers[xIndex]:(pct?tr('占比（%）'):tr('聚合值'))}},...(secondary?{y2:{type:'linear',position:'right',beginAtZero:true,grid:{drawOnChartArea:false},title:{display:true,text:state.headers[Number($('secondaryMeasureSelect').value)]}}}:{})}}};
+          if(pct){const axis=horizontal?config.options.scales.x:config.options.scales.y;axis.max=100;axis.ticks={callback:v=>`${v}%`};}
+          if(type==='radar')config={type:'radar',data:{labels:grid.categories,datasets:datasets.map((d,i)=>({...d,backgroundColor:colorFor(i,.14),borderColor:colorFor(i),pointBackgroundColor:colorFor(i),borderWidth:2,pointRadius:3,fill:true}))},options:{...chartBaseOptions(),scales:{r:{beginAtZero:true,grid:{color:'#e9edf4'},angleLines:{color:'#e9edf4'},pointLabels:{font:{size:10}},ticks:{backdropColor:'transparent'}}}}};
+          title=`${state.headers[xIndex]} · ${chartName(type)}`;
+          const metricsText=metrics.length?metrics.map(i=>state.headers[i]).join(', '):tr('记录数');
+          caption=`${tr('纵轴指标')}: ${metricsText}${secondary?` · ${tr('右侧次轴')}: ${state.headers[Number($('secondaryMeasureSelect').value)]}`:''} · ${tr('系列')}: ${seriesIndex===null?tr('无'):state.headers[seriesIndex]} · ${$('aggregateSelect').selectedOptions[0].textContent} · ${rows.length.toLocaleString(langCode())} ${tr('条筛选后记录')}`;
+        }
+      }
+      $('emptyState').classList.add('hidden');$('chartWrap').classList.remove('hidden');$('chartTitle').textContent=title;$('chartCaption').textContent=caption;
+      // A final registry check protects against orphaned Chart.js instances.
+      destroyActiveChart();
+      try{
+        state.chart=new Chart($('chartCanvas').getContext('2d'),config);
+      }catch(renderError){
+        destroyActiveChart();
+        throw renderError;
+      }
+      $('downloadBtn').disabled=false;$('resetBtn').disabled=false;notice('图表已根据当前字段映射、聚合和筛选条件生成。','info',$('chartNotice'));
+    }catch(err){
+      console.error('Chart generation failed:',err);
+      drawEmpty(tr('暂时无法生成图表'));
+      const rawMessage=String(err&&err.message||'');
+      const canvasLifecycleError=/canvas.*already in use|must be destroyed before.*reused/i.test(rawMessage);
+      const technicalError=canvasLifecycleError||/^(Failed to create chart|Cannot read properties|Cannot set properties|This method is not implemented)/i.test(rawMessage);
+      const userMessage=canvasLifecycleError?tr('图表正在刷新，请重新生成。'):technicalError?tr('图表渲染遇到问题，请检查配置后重试。'):(rawMessage||tr('图表生成失败，请检查字段配置。'));
+      notice(userMessage,'error',$('chartNotice'));
+    }
+  }
+  function showEmpty(message){drawEmpty(message);$('chartTitle').textContent=tr('图表预览');$('chartCaption').textContent=tr('上传工作簿并配置横轴、纵轴和系列对比维度。');}
+  function updateHeaderControls(){const sel=$('headerRowSelect');const n=Math.min(state.matrix.length,80);const items=Array.from({length:n},(_,i)=>({value:i,label:`${tr('行')} ${i+1}: ${(state.matrix[i]||[]).map(text).filter(Boolean).slice(0,4).join(' / ').slice(0,50)||tr('空行')}`}));setOptions(sel,items,state.headerRow);sel.disabled=false;$('headerDepthSelect').disabled=false;}
+  function readSheet(name){state.sheetName=name;const ws=state.workbook.Sheets[name];state.matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true,blankrows:true});state.detectedHeader=detectHeaderRow(state.matrix);state.headerRow=state.detectedHeader;state.headerDepth=1;$('headerDepthSelect').value='1';updateHeaderControls();buildTable();}
+  async function loadFile(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(!['xlsx','xls','xlsm','xlsb'].includes(ext)){notice('文件格式不支持，请上传 Excel 文件。','error');return;}try{notice('正在读取工作簿…');const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array',cellDates:true,cellNF:false,cellText:false});if(!wb.SheetNames.length)throw new Error(tr('工作簿没有可读取的工作表。'));state.workbook=wb;state.fileName=file.name;$('fileName').textContent=`✓ ${file.name}`;setOptions($('sheetSelect'),wb.SheetNames.map(n=>({value:n,label:n})),wb.SheetNames[0]);$('sheetSelect').disabled=false;state.filters=[];renderFilters();readSheet(wb.SheetNames[0]);notice(`已读取 ${file.name}，共 ${wb.SheetNames.length} 个工作表。`,'info');}catch(e){console.error(e);notice(`读取失败：${e.message||tr('请检查文件格式或文件是否损坏。')}`,'error');}}
+  function resetConfig(){state.filters=[];renderFilters();state.selectedMeasures=state.profiles.filter(p=>p.numericCount>0).slice(0,2).map(p=>p.index);$('chartTypeSelect').value='column';$('aggregateSelect').value='sum';$('stackSelect').value='grouped';$('sortSelect').value='source';$('topNSelect').value='10';$('seriesFieldSelect').value='none';$('secondaryMeasureSelect').value='none';$('binsSelect').value='10';populateFields();generateChart();}
+  $('fileInput').addEventListener('change',e=>loadFile(e.target.files[0]));
+  ['dragenter','dragover'].forEach(t=>$('dropzone').addEventListener(t,e=>{e.preventDefault();$('dropzone').classList.add('drag');}));
+  ['dragleave','drop'].forEach(t=>$('dropzone').addEventListener(t,e=>{e.preventDefault();$('dropzone').classList.remove('drag');}));
+  $('dropzone').addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+  $('sheetSelect').addEventListener('change',e=>{state.filters=[];renderFilters();readSheet(e.target.value);});
+  $('reparseBtn').addEventListener('click',()=>{state.headerRow=Number($('headerRowSelect').value);state.headerDepth=Number($('headerDepthSelect').value);state.headerMode=$('headerModeSelect').value;buildTable();notice(`已按第 ${state.headerRow+1} 行、${state.headerDepth} 层表头重新解析。`,'info');});
+  $('headerRowSelect').addEventListener('change',e=>{state.headerRow=Number(e.target.value);});$('headerDepthSelect').addEventListener('change',e=>{state.headerDepth=Number(e.target.value);});$('headerModeSelect').addEventListener('change',e=>{state.headerMode=e.target.value;});
+  $('chartTypeSelect').addEventListener('change',()=>{updateTypeFields();if(state.rows.length)generateChart();});
+  ['xFieldSelect','seriesFieldSelect','sizeFieldSelect','secondaryMeasureSelect','aggregateSelect','stackSelect','sortSelect','topNSelect','binsSelect'].forEach(id=>$(id).addEventListener('change',()=>{if(state.rows.length)generateChart();}));
+  $('generateBtn').addEventListener('click',generateChart);$('addFilterBtn').addEventListener('click',addFilter);
+  $('selectAllMeasures').addEventListener('click',()=>{
+    const visible=visibleMeasureProfiles(),allVisible=visible.length>0&&visible.every(p=>state.selectedMeasures.includes(p.index));
+    const visibleIds=new Set(visible.map(p=>p.index));
+    state.selectedMeasures=allVisible?state.selectedMeasures.filter(i=>!visibleIds.has(i)):[...new Set([...state.selectedMeasures,...visible.map(p=>p.index)])];
+    renderMeasureList();
+  });
+  $('measureSearch').addEventListener('input',renderMeasureList);
+  $('clearMeasureSearch').addEventListener('click',()=>{$('measureSearch').value='';renderMeasureList();$('measureSearch').focus();});
+  $('secondaryMeasureSelect').addEventListener('change',()=>{const v=$('secondaryMeasureSelect').value;if(v!=='none'&&!state.selectedMeasures.includes(Number(v))){state.selectedMeasures.push(Number(v));renderMeasureList();}if(state.rows.length)generateChart();});
+  $('downloadBtn').addEventListener('click',()=>{if(!state.chart)return;const a=document.createElement('a');a.href=state.chart.toBase64Image('image/png',1);a.download=`${state.fileName.replace(/\.[^.]+$/,'')||tr('Excel图表')}-${chartName($('chartTypeSelect').value)}.png`;a.click();});
+  $('resetBtn').addEventListener('click',resetConfig);
+  $('languageSelect').addEventListener('change',e=>setLanguage(e.target.value));
+  let preferredLanguage='en';try{const saved=localStorage.getItem('excelChartLanguage');if(['en','zh','es'].includes(saved))preferredLanguage=saved;}catch(e){}
+  updateTypeFields();
+  setLanguage(preferredLanguage,false);
+})();
+</script>
+</body>
+</html>
